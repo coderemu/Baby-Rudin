@@ -33,6 +33,8 @@ What was decided, why, and what was turned down. When you decide something that 
 | Tests run side by side | `npm test` took eleven minutes, most of it waiting for one browser. Three at a time do the same checks sooner. `JOBS=1 npm test` is the old way | Fewer scenes or sizes |
 | `.gitignore` says `/reference/` | Without the slash it also hid `design/reference/README.md`, which other documents point to. The book and the Lean project stay out as before | |
 | The boards for a finger live in `duels2.js` and `boards2.js` | The plan said `duels.js`. That file has ten kinds already, and these five share a way of working (drag, watch, set) that the others don’t have | One long file |
+| At the fire the walk has 400 steps, on a stretched road | After 40 steps nobody can tell 0.95 from 1.05. The road shows the first steps wide and the last ones close together | Forty steps |
+| On the edge you look for the cold spot yourself | The plan put Crab at 1 and at −1 without you. Now you take Crab once round the line, and then both walks are shown | Only watching |
 
 ## The five signature boards
 

@@ -279,7 +279,7 @@
 
   const KIND = { band, win, unif, cuts: cutsDuel, nb, lin, diag, mix, turn, cover };
   const ruleFn = { band: ['e'], win: ['e', 'x'], unif: ['e'], cuts: ['e'], nb: ['x'], cover: ['e', 'n'] };
-  function duel(spec) { const sp = { ...spec }; if (sp.lead && sp.lead.replace(/<[^>]+>/g, '').length > 60) { sp.intro = sp.lead; delete sp.lead; } if (!KIND[sp.type]) throw new Error('No such duel: ' + sp.type); if (sp.rules) sp.rules = sp.rules.map(r => ({ ...r, gt: r.f && r.f[0] === '>', f: r.f ? E.fn(r.f.replace(/^>/, ''), ruleFn[sp.type]) : null })); return KIND[sp.type](sp); }
+  function duel(spec) { const sp = { ...spec }; if (sp.lead && sp.lead.replace(/<[^>]+>/g, '').length > 60) { sp.intro = sp.lead; delete sp.lead; } if (!KIND[sp.type]) throw new Error('No such duel: ' + sp.type); if (sp.rules) sp.rules = sp.rules.map(r => ({ ...r, gt: r.f && r.f[0] === '>', f: !r.f ? null : ruleFn[sp.type] ? E.fn(r.f.replace(/^>/, ''), ruleFn[sp.type]) : r.f })); return KIND[sp.type](sp); }
 
   // a gate names the questions of its chapter ("arrive#2.0"), so a question keeps one place in the notebook
   const all = s => s.steps.filter(x => x.k === 'quiz' && x.pool).flatMap(x => x.pool), named = id => { const [w, k] = id.split('#'); return { ...all(G.SceneData.find(x => x.id === w))[+k], id }; };

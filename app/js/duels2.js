@@ -49,4 +49,52 @@
     Object.assign(step.probe, { rounds, spots, reach }); return step;
   };
   ruleFn.spot = ['a', 'b'];
+
+  /* ---------- fire: a power series is a campfire at 0; Crab finds out how far it warms, you draw the circle ---------- */
+  const FAR = 2.5, LONG = 400, snap = v => Math.round(v * 20) / 20, turnBy = Math.PI / 12;
+  // the walk of partial sums at the place z = [x, y]: how far each of them is from 0. It stops when it has run off for good
+  function walkAt(c, from, x, y) { const out = []; let a = 0, b = 0, p = 1, q = 0; for (let n = 0; n <= LONG; n++) { if (n) [p, q] = [p * x - q * y, p * y + q * x]; if (n < from) continue; const k = c(n), u = p ? k * p : 0, v = q ? k * q : 0; a += u; b += v; const s = Math.hypot(a, b); if (!(s < 1e6)) { out.push(1e6); break; } out.push(s); } return out; }
+  // warm, cold, or exactly on the edge, where nothing is promised
+  const warmth = (R, d) => (Math.abs(d - R) < 1e-9 && R > 0 ? 'edge' : d < R || d === 0 ? 'warm' : 'cold');
+  KIND.fire = sp => {
+    const rounds = sp.rounds.map(r => { const c = E.fn(r.c, ['n']), R = r.R === 'inf' ? Infinity : val(r.R); return { ...r, c, R, edge: !!r.edge, from: isFinite(c(0)) ? 0 : 1 }; });
+    const word = v => (v <= 0 ? 'only the fire itself' : v > FAR ? 'everywhere' : nice(+v.toFixed(2))), zz = `|${it('z')}|`, spotOf = S => [S.d * Math.cos(S.w), S.d * Math.sin(S.w)];
+    const walk = S => { const [x, y] = spotOf(S), k = S.r.t + x + ',' + y; if (S.wk !== k) { S.wk = k; S.walk = walkAt(S.r.c, S.r.from, x, y); } S.is = S.r.edge ? (Math.cos(S.w) > 1 - 1e-9 ? 'cold' : 'warm') : warmth(S.r.R, S.d); };
+    const go = (S, d, w) => { S.d = S.r.edge ? 1 : Math.max(0, Math.min(2.75, d)); S.w = w; walk(S); const [x, y] = spotOf(S), l = S.prints[S.prints.length - 1]; if (!l || Math.hypot(l.x - x, l.y - y) > .2) { S.prints.push({ x, y, is: S.is }); if (S.prints.length > 80) S.prints.shift(); } };
+    const clear = S => Object.assign(S, { prints: [], other: null, truth: null });
+    const step = make(sp, {
+      board: 'fire', fig: '', rounds, go: S => (S.r.edge ? 'Here it’s cold' : 'Light the fire'), grab: true,
+      deal(S, r) { S.r = r; clear(S); S.rad = r.edge ? 1 : .3; U.set('rad', S.rad); go(S, r.edge ? 1 : 1.6, r.edge ? 2 * Math.PI / 3 : Math.PI / 4); },
+      point(S, type, x, y) { const F = S.fr; if (!F || (type === 'down' && x > F.l + F.w + 8)) return false; const a = F.iX(x), b = F.iY(y), w = Math.atan2(b, a); if (S.r.edge) go(S, 1, Math.round(w / Math.PI * 36) / 36 * Math.PI); else go(S, snap(Math.hypot(a, b)), w); g.tick(); return true; },
+      ctl(S) {
+        U.key = e => { const m = { ArrowRight: [.05, 0], ArrowLeft: [-.05, 0], ArrowUp: [0, turnBy], ArrowDown: [0, -turnBy] }[e.key]; if (!m) return false; e.preventDefault(); if (S.r.edge) go(S, 1, S.w + (m[1] || -m[0] * 5.236)); else go(S, snap(S.d + m[0]), S.w + m[1]); g.tick(); return true; };
+        if (S.r.edge) return [U.rng({ label: 'Crab on the line', get: () => { const d = Math.round(S.w * 180 / Math.PI); return (d % 360 + 360) % 360; }, set: v => go(S, 1, v * Math.PI / 180), min: 0, max: 355, step: 5, fmt: v => `${v}°` })];
+        return [U.rng({ label: 'How far it warms', get: () => S.rad, set: v => { S.rad = snap(v); U.set('rad', S.rad); }, min: 0, max: FAR + .05, step: .05, fmt: word })];
+      },
+      tell: S => `<p>Crab is at ${zz} = <b>${nice(+S.d.toFixed(2))}</b>. After ${LONG} steps the walk ${S.is === 'warm' ? 'has settled' : S.is === 'edge' ? 'hasn’t made up its mind' : S.walk[S.walk.length - 1] >= 1e6 ? 'has run off' : 'is still growing'}.</p>`,
+      say: S => first(sp, S) + (S.r.edge ? `Where on the line is it cold? Same size, another fire: ${S.r.t}` : `How far does ${S.i ? 'the next fire' : 'my fire'} warm? ${S.r.t}`),
+      hint: S => (S.r.edge ? 'Take Crab all the way round, slowly. In one spot all steps go in the same direction.' : sp.hint || 'Drag Crab across the beach. Where the walk settles it’s warm, where it runs off it’s cold. Your circle belongs in between.'),
+      cards: (S, rule) => (S.r.edge && !rule ? [mv('z', 'some', `There is some ${it('z')} on the line`, `${(Math.round(S.w * 180 / Math.PI) % 360 + 360) % 360}°`), mv('g', 'goal', 'where the walk runs off')] : [mv('R', 'some', `There is some ${it('R')}`, rule ? null : S.rad > FAR ? '∞' : nice(S.rad)), mv('z', 'any', `so for any ${it('z')}`, null), mv('g', 'goal', sp.goal || `it’s warm if ${zz} &lt; ${it('R')}, cold if ${zz} &gt; ${it('R')}`)]),
+      now: 0,
+      verdict(S) {
+        const { R, edge } = S.r, v = S.rad; walk(S);
+        if (edge) { if (S.is === 'warm') return [false, `Here the walk settles, so it’s warm. It turns a little at every step and never gets away.`]; S.other = { x: -1, y: 0, walk: walkAt(S.r.c, S.r.from, -1, 0) }; return [true, S.r.why || 'At 1 the walk runs off, at −1 it settles. The same line, two different fates.']; }
+        const ok = R === 0 ? v === 0 : R === Infinity ? v > FAR : v <= FAR && Math.abs(v - R) <= .04 * R + 1e-9; if (ok) { S.truth = R; if (R && R < Infinity) g.to('rad', R, 420); return [true, R === 0 ? 'Only at 0 itself. One step away, and the walk runs off, however long it takes.' : R === Infinity ? `Everywhere. For any ${it('z')} the walk settles in the end.` : `The radius is ${nice(+R.toFixed(3))}. Inside it’s warm, outside it’s cold. On the line itself nothing is promised.`]; }
+        const big = v > R, z = big ? (R === 0 ? Math.max(.05, snap(v / 2)) : v > FAR ? R + .3 : (v + R) / 2) : R === Infinity ? Math.max(1, v + .1) : (v + R) / 2; go(S, z, S.w); // Crab goes to a place that says no
+        return [false, big ? `Crab went to ${zz} = ${nice(+z.toFixed(3))}. You promised it’s warm there, but the walk runs off.` : `Crab went to ${zz} = ${nice(+z.toFixed(3))}, outside your circle. It’s warm there too.`];
+      },
+      retry(S) { S.truth = null; },
+      toRule(S) { clear(S); S.r = rounds[0]; S.rad = rounds[0].R; U.set('rad', S.rad); go(S, 1.6, Math.PI / 4); },
+      // the rules are words: `how` says what each of them means in numbers. Any tries its own fires first, then a^n · n^p
+      test(rule) {
+        const r0 = G.Core.rng(8), own = rounds.filter(r => !r.edge);
+        for (let k = 0; k < 1000; k++) {
+          const o = own[k], a = o ? 0 : Math.exp(r0() * 3 - 1.5), p = o ? 0 : Math.round(r0() * 8 - 4), c = o ? o.c : n => a ** n * Math.max(n, 1) ** p, R = o ? o.R : 1 / a, from = o ? o.from : 0;
+          let v; if (rule.f === 'first') v = 1 / c(from); else if (rule.f === 'ten') { v = Infinity; for (let n = from; n < from + 9; n++) v = Math.min(v, c(n) / c(n + 1)); } else v = R;
+          if (!(v === R || (R < Infinity && Math.abs(v - R) <= .04 * R))) { const z = v > R ? (R ? Math.min((v + R) / 2, R + 1) : v / 2) : R === Infinity ? v + 1 : (v + R) / 2; return { at: k + 1, why: `${o ? `Take ${o.t}<br>` : 'I made a new fire. '}Your rule says ${it('R')} = ${v > FAR ? nice(+v.toFixed(1)) : nice(+v.toPrecision(2))}. But at ${zz} = ${nice(+z.toPrecision(2))} it’s ${v > R ? 'cold: the walk runs off' : 'warm'}.`, show(S) { clear(S); S.r = o || own[0]; S.rad = Math.min(v, FAR + .05); U.set('rad', S.rad); go(S, z, S.w); } }; }
+        } return null;
+      }
+    });
+    Object.assign(step.probe, { rounds, walkAt, warmth }); return step;
+  };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

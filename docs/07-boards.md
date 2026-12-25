@@ -3,7 +3,7 @@
 A board is what the canvas shows. There are three sorts:
 
 1. **Figures** (`app/js/figs.js`): one line of text draws them. For questions, proofs, and as the base of most duels.
-2. **Duels** (`app/js/duels.js`, `duels2.js`): eleven kinds of game that a script fills with numbers and rules.
+2. **Duels** (`app/js/duels.js`, `duels2.js`): twelve kinds of game that a script fills with numbers and rules.
 3. **Hand-made boards** (`app/js/boards.js`, `boards0.js`, `boards1.js`): one scene each.
 
 All of them are drawn with the same few helpers from `boards.js`: `box` (a slab with a lip), `block` (a box seen from the corner, for towers), `line` (heavy widths are made thinner there), `dot` (a marble, or an open ring), `T` (text with maths marks and a label behind it), `axis`, `road` (the Line, seen from the front), `hills` (the off-white ground with its faint isometric paper), `guy` (a friend). `TONE` holds the tones of all solids, `MEAN` the colours that mean something. `design/ui-kit.html`, part “Boards”, shows every figure.
@@ -73,6 +73,7 @@ Common keys: `lead:` what Any says first. With more than 60 letters it gets a bu
 | **turn** | Turn tiles so that every inner edge cancels. | `lay: row 4 \| text`, `ring`, `twist` | words only |
 | **cover** | Endlessly many pieces, at most _ε_ together. | `eps` | `e`, `n` |
 | **spot** | Any puts up two cameras, you slide a marble until your slope is the average slope. | `f`, `on`, `round: a=0 b=2`, and with `f=abs(x)` another hill for one round · `never` | `a`, `b` (a rule without a formula is the one with the tilted picture) |
+| **fire** | A power series is a campfire. Drag Crab about, see where the walk of its sums settles, and draw the circle. | `round: c=1/2^n R=2 \| text` (`R=0`, `R=inf`), `edge=1`: find the one cold spot on the line; the walk at −1 is shown beside it | words; after the bar `root`, `first` or `ten` says what Any computes |
 
 A rule is `* right rule | formula` or `- wrong rule | formula | why it breaks`. The engine checks the formula itself. If it disagrees with the script, the console warns and the tests fail.
 

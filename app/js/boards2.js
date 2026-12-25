@@ -29,4 +29,32 @@
     dot(c, X(S.m), y + h / 2, h * .62, INK); if (isFinite(k)) dot(c, X(k), y + h / 2, h * .46, A.coral);
     T(c, 'down', m - 12, y + h + 13, { size: 12, w: 640, col: '#676380' }); T(c, 'flat', X(0), y + h + 13, { size: 12, al: 'center', w: 640, col: '#676380' }); T(c, 'up', W - m + 12, y + h + 13, { size: 12, al: 'right', w: 640, col: '#676380' });
   }
+
+  /* ---------- fire: the beach from above with the campfire at 0, and beside it the walk at Crab's place ---------- */
+  // S.r: { name, R, edge }, S.d and S.w: Crab's distance and direction, S.walk: |s_n|, S.is: warm, cold or edge, S.prints, V.rad: your circle, S.other: a second Crab
+  const FIRE = [-42, -58, 84, 84], put = (c, name, bx, make, x, y, k) => G.Art.put(c, name, bx, make, x + bx[0] * k, y + bx[1] * k, k), WARM = { warm: TONE.orange ? TONE.orange.top : TONE.apricot.top, cold: TONE.sky.top, edge: MEAN.mute };
+  B.fire = function (c, W, H, V, S) {
+    const n = Math.min(H, W * .56), M = 2.85, fr = frame(-M, M, -M * H / n, M * H / n, 0, 0, n, H), { X, Y } = fr, u = X(1) - X(0), X0 = X(0), Y0 = Y(0), rad = V.rad == null ? S.rad : V.rad, all = rad > 2.5 && S.truth !== rad; S.fr = fr; hills(c, W, H);
+    c.save(); c.beginPath(); c.rect(0, 0, n, H); c.clip(); c.fillStyle = '#fdf6e6'; c.fillRect(0, 0, n, H);
+    // your circle, and the rings at 1 and 2 to measure with
+    if (all) { c.fillStyle = 'rgba(249,190,57,.24)'; c.fillRect(0, 0, n, H); } else if (rad > 0) { c.beginPath(); c.arc(X0, Y0, rad * u, 0, 7); c.fillStyle = 'rgba(249,190,57,.24)'; c.fill(); c.strokeStyle = MEAN.gateLine; c.lineWidth = S.shown || S.r.edge ? 3 : 2.4; c.stroke(); }
+    for (const q of [1, 2]) { c.beginPath(); c.arc(X0, Y0, q * u, 0, 7); c.setLineDash([3, 6]); c.strokeStyle = MEAN.mute; c.lineWidth = 1.2; c.stroke(); c.setLineDash([]); }
+    line(c, 0, Y0, n, Y0, MEAN.grid, 1.6); line(c, X0, 0, X0, H, MEAN.grid, 1.6);
+    for (const p of S.prints || []) { c.beginPath(); c.arc(X(p.x), Y(p.y), 4.4, 0, 7); c.fillStyle = WARM[p.is]; c.fill(); }
+    for (const q of [1, 2]) T(c, String(q), X(q) + 5, Y0 + 11, { size: 12, col: '#676380' });
+    const fk = Math.max(.34, Math.min(.62, u / 70)); put(c, 'campfire', FIRE, () => G.Props.fire(0, 0, 1), X0, Y0 + 4, fk);
+    const h = Math.max(38, Math.min(66, u * 1.05)), crab = (x, y, is) => { const px = Math.max(16, Math.min(n - 16, X(x))), py = Y(y); dot(c, px, py, 6, A.yellow); guy(c, 'crab', is === 'warm' ? 'happy' : is === 'cold' ? 'sad' : 'ok', px, py + 2, h); };
+    if (S.other) crab(S.other.x, S.other.y, 'warm'); crab(S.d * Math.cos(S.w), S.d * Math.sin(S.w), S.is); c.restore();
+    // the walk: step 1 to 400 on a stretched road, how far each sum is from 0
+    const l = n + 12, r = W - 14, two = !!S.other, fl = two ? H / 2 - 12 : H - 26; line(c, n, 0, n, H, MEAN.grid, 2);
+    strip(c, l, 40, r - l, fl - 40, S.walk, S.is, two ? '_z_ = 1' : ''); if (two) strip(c, l, H / 2 + 18, r - l, H / 2 - 44, S.other.walk, 'warm', '_z_ = −1');
+    const nm = S.r.name || '', nw = T(c, nm, 0, 0, { size: 15, dry: 1 }); T(c, nm, l - 4, 20, { size: Math.min(15, 15 * (r - l + 8) / nw) }); T(c, 'step 1', l, H - 11, { size: 11.5, w: 640, col: '#676380' }); T(c, '400', r, H - 11, { size: 11.5, w: 640, col: '#676380', al: 'right' });
+  };
+  function strip(c, x, y, w, h, s, is, name) {
+    const fin = s.filter(v => v < 25), top = Math.max(1.5, Math.min(25, 1.2 * Math.max(...fin, .1))), off = s.some(v => v >= 25), X = n => x + Math.sqrt(n / 400) * w, Y = v => y + h - Math.min(1.2, v / top) * h, col = off ? INK : MEAN.curve;
+    c.save(); c.beginPath(); c.rect(x - 8, y - 6, w + 16, h + 14); c.clip(); axis(c, x - 8, y + h, w + 16, x, x + w);
+    c.beginPath(); s.forEach((v, n) => (n ? c.lineTo(X(n), Y(v)) : c.moveTo(X(n), Y(v)))); c.strokeStyle = is === 'warm' ? MEAN.curve : INK; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+    let last = -99; s.forEach((v, n) => { if (v > top * 1.15 || X(n) - last < 9) return; last = X(n); dot(c, X(n), Y(v), 4.2, is === 'warm' ? MEAN.curve : col === INK || is === 'cold' ? INK : MEAN.mute); }); c.restore();
+    if (name) T(c, name, x + w, y + 8, { size: 13, al: 'right', bg: '#fff' });
+  }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

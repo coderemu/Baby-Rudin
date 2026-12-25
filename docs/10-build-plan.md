@@ -52,11 +52,11 @@ The full description is in `docs/07-boards.md`, part “Five boards still to bui
 
 ## M2 `fire`: how close to the fire?
 
-- [ ] The kind `fire`, with Crab where your finger is and the small walk of partial sums beside it
-- [ ] The slider has a first stop “only the fire itself” and a last stop “everywhere”
-- [ ] After the first round, Crab stands at 1 and at −1 on the edge, and the two walks for Σ_z_^n^/_n_ behave differently
-- [ ] `### Duel fire` in the scene `campfire`; test moves; the radius checked by the root test with logarithms
-- [ ] Component page, table, pictures
+- [x] The kind `fire`, with Crab where your finger is and the small walk of partial sums beside it
+- [x] The slider has a first stop “only the fire itself” and a last stop “everywhere”
+- [x] After the first round, Crab stands at 1 and at −1 on the edge, and the two walks for Σ_z_^n^/_n_ behave differently
+- [x] `### Duel fire` in the scene `campfire`; test moves; the radius checked by the root test with logarithms
+- [x] Component page, table, pictures
 
 **Done when** all five fires of Example 3.40 can be told apart by moving Crab around, without reading anything.
 
