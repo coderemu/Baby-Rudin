@@ -1,0 +1,109 @@
+/* Made by tools/tokens.mjs from design/tokens.json. Change the JSON, not this file. */
+:root{
+  color-scheme:light;
+  /* colour */
+  --ink:#2b2a4a;
+  --ink-lip:#17152f;
+  --paper:#faf7f1;
+  --card:#ffffff;
+  --board:#fffdf9;
+  --line:#e9e2d6;
+  --soft:#f2ede3;
+  --soft-lip:#ddd4c5;
+  --muted:#676380;
+  --sun:#f9be39;
+  --sun-lip:#e29b00;
+  --sun-soft:#fff0cb;
+  --sea:#367fe0;
+  --yes:#1b8057;
+  --no:#cb3a35;
+  --stamp:#ac4d94;
+  --off:#dfd7c9;
+  /* accents of the scenes: loud marks where you are, pale is a breath of it on paper */
+  --g-violet:#f2edfd; --g-violet-loud:#baa0e8; --g-violet-lip:#9585ce;
+  --g-blue:#e9f1fd; --g-blue-loud:#367fe0; --g-blue-lip:#305cc4;
+  --g-pink:#feeaed; --g-pink-loud:#f8a1b1; --g-pink-lip:#d7839c;
+  --g-orange:#feece0; --g-orange-loud:#f59542; --g-orange-lip:#da7228;
+  --g-orchid:#fee9f7; --g-orchid-loud:#ac4d94; --g-orchid-lip:#893182;
+  --g-teal:#d7f8f5; --g-teal-loud:#36b0aa; --g-teal-lip:#079193;
+  --g-sky:#e2f3fd; --g-sky-loud:#81c8ef; --g-sky-lip:#68a8d4;
+  --g-gold:#fbefd7; --g-gold-loud:#f9be39; --g-gold-lip:#e29b00;
+  --g-grey:#f1f0ed; --g-grey-loud:#d2cdc5; --g-grey-lip:#b7b1aa;
+  /* the accent of the current scene; the engine changes these */
+  --g:var(--g-violet); --loud:var(--g-violet-loud); --glip:var(--g-violet-lip);
+  /* small wells behind pictures */
+  --tile-lime:#e7f5e0;
+  --tile-sky:#e2f3fd;
+  --tile-peach:#ffebe7;
+  --tile-lilac:#f2edfd;
+  --tile-butter:#f7f0db;
+  /* type */
+  --font-ui:Archivo,"AS Math","Segoe UI",system-ui,sans-serif;
+  --font-book:"STIX Two Text","AS Math Serif","Times New Roman",serif;
+  --t-xs:.84375rem;
+  --t-s:.9375rem;
+  --t-m:1.0625rem;
+  --t-l:1.1875rem;
+  --t-xl:1.3125rem;
+  --t-2xl:1.625rem;
+  --t-3xl:2.125rem;
+  --t-sign:clamp(1.25rem,4.6vw,1.9375rem);
+  --t-cover:clamp(2.75rem,13.2vw,6.5rem);
+  --w-body:460;
+  --w-speech:540;
+  --w-label:680;
+  --w-button:800;
+  --w-sign:840;
+  --w-title:880;
+  --w-book:500;
+  --st-narrow:76%;
+  --st-normal:100%;
+  --st-wide:114%;
+  --st-extra:122%;
+  /* space, radius, lip */
+  --s1:4px;
+  --s2:8px;
+  --s3:12px;
+  --s4:16px;
+  --s5:20px;
+  --s6:24px;
+  --s8:32px;
+  --s10:40px;
+  --r-xs:8px;
+  --r-s:13px;
+  --r-m:17px;
+  --r-l:22px;
+  --r-xl:26px;
+  --r-card:32px;
+  --r-full:999px;
+  --lip-s:3px;
+  --lip-m:4px;
+  --lip-l:5px;
+  /* isometric paper: the only pattern, hardly visible */
+  --iso:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28'%3E%3Cpath d='M0 14L28 0L56 14L28 28z' fill='none' stroke='%234a3f63' stroke-opacity='.045'/%3E%3C/svg%3E");
+  /* shadows */
+  --sh-card:0 1px 2px rgba(74,63,99,.05),0 10px 26px -14px rgba(74,63,99,.22);
+  --sh-float:0 2px 6px rgba(74,63,99,.08),0 22px 48px -20px rgba(74,63,99,.36);
+  /* motion */
+  --m-press:70ms;
+  --m-quick:180ms;
+  --m-move:420ms;
+  --m-board:700ms;
+  --m-draw:560ms;
+  --m-spring:cubic-bezier(.3,1.5,.5,1);
+  --m-settle:cubic-bezier(.2,.8,.3,1);
+}
+/* one colour per chapter */
+[data-ch="0"]{--p:#baa0e8;--pf:#2b2a4a;--pl:#9585ce;--pt:#f2edfd}
+[data-ch="1"]{--p:#f37257;--pf:#2b2a4a;--pl:#d44e49;--pt:#ffebe7}
+[data-ch="2"]{--p:#81c8ef;--pf:#2b2a4a;--pl:#68a8d4;--pt:#e2f3fd}
+[data-ch="3"]{--p:#f9be39;--pf:#2b2a4a;--pl:#e29b00;--pt:#fbefd7}
+[data-ch="4"]{--p:#67c07d;--pf:#2b2a4a;--pl:#31a46a;--pt:#e1f7e4}
+[data-ch="5"]{--p:#f59542;--pf:#2b2a4a;--pl:#da7228;--pt:#feece0}
+[data-ch="6"]{--p:#f8a1b1;--pf:#2b2a4a;--pl:#d7839c;--pt:#feeaed}
+[data-ch="7"]{--p:#343655;--pf:#ffffff;--pl:#211f3e;--pt:#edeffd}
+[data-ch="8"]{--p:#36b0aa;--pf:#2b2a4a;--pl:#079193;--pt:#d7f8f5}
+[data-ch="9"]{--p:#add697;--pf:#2b2a4a;--pl:#8bbf85;--pt:#e7f5e0}
+[data-ch="10"]{--p:#dab180;--pf:#2b2a4a;--pl:#c09164;--pt:#fceedd}
+[data-ch="11"]{--p:#f5e0a0;--pf:#2b2a4a;--pl:#ddbf80;--pt:#f7f0db}
+html.big{font-size:112.5%}

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Any and Some</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf7f1">
+<meta name="description" content="A playable companion to Baby Rudin: Emu, a bird that can’t fly, walks the number line while the inspector Any tests every step.">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- the play card: one layout for every scene -->
+<div id="play" hidden>
+  <div class="side l" id="sideL" aria-hidden="true"></div>
+  <div class="side r" id="sideR" aria-hidden="true"></div>
+  <main id="card">
+    <header id="top">
+      <a class="rb w home" href="#book" data-ico="close" aria-label="Back to the chapter"></a>
+      <div id="tab" role="group" aria-label="Score">
+        <div class="p" id="bY"></div><div><div class="sc" id="sc" aria-live="polite"></div><small id="lab"></small></div><div class="p t" id="bT"></div>
+      </div>
+      <div class="rt"><div id="stars" role="img"></div><span id="x2" hidden>Points × 2</span></div>
+    </header>
+    <ol id="pips" aria-hidden="true"></ol>
+    <div id="ttl"><h1 id="name"></h1><span class="no" id="no"></span></div>
+    <ol id="cards"></ol>
+    <div id="tray"><canvas id="cv" role="img"></canvas><div id="mark" aria-hidden="true"></div></div>
+    <section id="keep" hidden></section>
+    <div id="talk" aria-live="polite"></div>
+    <div id="ctl"></div>
+    <footer id="bar">
+      <button class="rb w" id="back" type="button" data-ico="prev" aria-label="Back"></button>
+      <button class="rb w" id="hint" type="button" data-ico="hint" aria-label="Hint"></button>
+      <button class="btn" id="main" type="button"></button>
+    </footer>
+  </main>
+</div>
+
+<!-- the pages around the scenes, filled in by home.js -->
+<div id="home" class="page" data-page="book" hidden><main id="front" class="wrap"></main></div>
+<div id="chapter" class="page" data-page="chapter" hidden></div>
+<div id="exercises" class="page" data-page="exercises" hidden></div>
+<div id="notebook" class="page" data-page="notebook" hidden></div>
+<div id="album" class="page" data-page="cards" hidden></div>
+<div id="settings" class="page" data-page="settings" hidden></div>
+<nav id="tabs" aria-label="Pages" hidden></nav>
+<dialog id="sheet" aria-labelledby="sheetT"></dialog>
+
+<script src="js/tokens.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/save.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/core.js"></script>
+<script src="js/expr.js"></script>
+<script src="js/signs.js"></script>
+<script src="js/iso.js"></script>
+<script src="js/cast.js"></script>
+<script src="js/cast2.js"></script>
+<script src="js/props.js"></script>
+<script src="js/places.js"></script>
+<script src="js/art.js"></script>
+<script src="js/pictures.js"></script>
+<script src="js/boards.js"></script>
+<script src="js/boards0.js"></script>
+<script src="js/boards1.js"></script>
+<script src="js/figs.js"></script>
+<script src="js/book.js"></script>
+<script src="data/items.js"></script>
+<script src="data/exercises.js"></script>
+<script src="data/letters.js"></script>
+<script src="js/story.js"></script>
+<script src="js/app.js"></script>
+<script src="js/duels.js"></script>
+<script src="js/home.js"></script>
+<script src="js/exercises.js"></script>
+<script src="js/letters.js"></script>
+<script src="js/levels.js"></script>
+<script src="data/scenes.js"></script>
+<script src="js/start.js"></script>
+</body>
+</html>

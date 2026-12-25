@@ -1,0 +1,12 @@
+# made by tools
+node_modules/
+dist/
+tests/shots/
+
+# other people's work: stays on your computer
+reference/
+design/reference/*.png
+design/reference/*.jpg
+
+.DS_Store
+.claude/settings.local.json

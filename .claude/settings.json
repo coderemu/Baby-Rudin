@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm test *)",
+      "Bash(npm run *)",
+      "Bash(npm install)",
+      "Bash(npx playwright install chromium)",
+      "Bash(node tests/*)",
+      "Bash(node tools/*)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
+    ],
+    "deny": [
+      "Edit(/app/data/**)",
+      "Edit(/app/css/tokens.css)",
+      "Edit(/app/js/tokens.js)",
+      "Edit(/design/svg/**)",
+      "Edit(/design/reference/**)",
+      "Edit(/reference/**)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/tools/after-edit.mjs"],
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

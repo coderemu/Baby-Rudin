@@ -1,0 +1,22 @@
+{
+  "name": "any-and-some",
+  "version": "1.0.0",
+  "description": "A playable companion to Baby Rudin. You are Emu, a bird that can't fly; the inspector Any tests every step.",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "build": "node tools/tokens.mjs && node tools/build-content.mjs",
+    "tokens": "node tools/tokens.mjs",
+    "content": "node tools/build-content.mjs",
+    "test": "node tests/run.mjs",
+    "test:fast": "node tests/run.mjs fast",
+    "play": "node tests/play.mjs",
+    "svg": "node tools/export.mjs",
+    "icons": "node tools/icons.mjs",
+    "shots": "node tools/shots.mjs",
+    "release": "node tools/release.mjs"
+  },
+  "devDependencies": { "playwright": "^1.49.0" }
+}
