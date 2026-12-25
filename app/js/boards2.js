@@ -18,8 +18,10 @@
     const k = S.slope(x); if (S.shown && S.all) for (const s of S.all) if (Math.abs(s - x) > .02 * (b - a)) { tan(s, S.m, TONE.coral.top, 4.5); dot(c, X(s), Y(f(s)), 7, A.coral); }
     if (isFinite(k)) tan(x, k, TONE.coral.left, 6.5); dot(c, X(x), Y(f(x)), 11, A.yellow); L.curve(fr, f, S.on[0], S.on[1]); L.path([[X(a), Y(fa)], [X(b), Y(f(b))]], 5); L.spot(X(x), Y(f(x)), 13); c.restore();
     axis(c, 0, floor - 1, W, 16, W - 16); for (const [q, t] of [[a, `_a_ = ${nice(a)}`], [b, `_b_ = ${nice(b)}`]]) { line(c, X(q), floor + 1, X(q), floor + 9, INK, 2); T(c, t, X(q), floor + 23, { size: 15, al: 'center', max: W - 9, min: 9 }); }
-    if (S.shown && S.r.any && !S.all.length) { const gx = X(x) < W / 2 ? W - 46 : 46; guy(c, 'any', 'happy', gx, floor, Math.min(84, floor * .5)); }
-    const mid = [.5, .3, .7, .15, .85].flatMap(q => { const t = a + (b - a) * q, y = Y(fa + S.m * (t - a)); return [[X(t), y - 20, 'center'], [X(t), y + 20, 'center']]; }); L.put('the average slope', mid, { size: 14, bg: INK, free: low ? 1 : 0 });
+    if (S.shown && S.r.any && !S.all.length) { const gx = X(x) < W / 2 ? W - 46 : 46; guy(c, 'any', 'happy', gx, floor, Math.min(84, floor * .5)); L.rect(gx - 28, floor - Math.min(84, floor * .5), gx + 28, floor); }
+    // the label stays close to the line if it can. The three points matter more than any line: it never lies on one of them
+    for (const [q, z] of [[a, 10], [b, 10], [x, 13]]) L.rect(X(q) - z, Y(f(q)) - z, X(q) + z, Y(f(q)) + z);
+    const mid = [20, 32, 46, 62].flatMap(d => [.5, .3, .7, .15, .85].flatMap(q => { const t = a + (b - a) * q, y = Y(fa + S.m * (t - a)); return [[X(t), y - d, 'center'], [X(t), y + d, 'center']]; })); L.put('the average slope', mid, { size: 14, bg: INK, free: low ? 1 : 0 });
     gauge(c, W, H - gh + 14, S, k, low);
   };
   // the two slopes on one ruler: Any's marker below, yours above
