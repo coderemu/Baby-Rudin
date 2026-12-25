@@ -79,10 +79,13 @@
   // the places at a line, or at a band from a to b: over it, under it, on this side or on the other, and last inside it
   const atLine = (W, a, b, side = 1) => { const r = [W - 8, 'right'], l = [8, 'left'], [p, q] = side ? [r, l] : [l, r]; return [[p[0], a - 17, p[1]], [p[0], b + 17, p[1]], [q[0], a - 17, q[1]], [q[0], b + 17, q[1]], [p[0], a + 18, p[1]], [q[0], a + 18, q[1]]]; };
 
+  // a curve asks for the same places in every frame. A long sum is worked out once for each of them and then remembered
+  const sums = new Map(), oneVar = src => { if (!src.includes('sum(')) return E.fn(src); let f = sums.get(src); if (!f) { const g = E.fn(src), m = new Map(); f = x => { let v = m.get(x); if (v === undefined) { if (m.size > 5000) m.clear(); m.set(x, v = g(x)); } return v; }; if (sums.size > 20) sums.clear(); sums.set(src, f); } return f; };
+
   /* ---------- plot: graphs of functions ---------- */
   const DRAW = {
     plot(c, W, H, V, S, F) {
-      const on = S.on || F.get('on').a.map(num), yy = S.y || (F.get('y') ? F.get('y').a.map(num) : null), fs = F.all('f').map(p => ({ f: E.fn(p.a[0]), col: INKS[p.a[1]], lab: tail(p, COL[p.a[1]] ? 2 : 1), p }));
+      const on = S.on || F.get('on').a.map(num), yy = S.y || (F.get('y') ? F.get('y').a.map(num) : null), fs = F.all('f').map(p => ({ f: oneVar(p.a[0]), col: INKS[p.a[1]], lab: tail(p, COL[p.a[1]] ? 2 : 1), p }));
       let [y0, y1] = yy || [Infinity, -Infinity]; if (!yy) { for (const g of fs) for (let i = 0; i <= 200; i++) { const v = g.f(on[0] + (on[1] - on[0]) * i / 200); if (isFinite(v)) { y0 = Math.min(y0, v); y1 = Math.max(y1, v); } } const m = (y1 - y0 || 1) * .14; y0 -= m; y1 += m; }
       const fr = frame(on[0], on[1], y0, y1, 16, 14, W - 32, H - 50), base = y0 <= 0 && y1 >= 0 ? fr.Y(0) : fr.t + fr.h, floor = H - 36; S.fr = fr;
       c.save(); c.beginPath(); c.rect(0, 0, W, floor); c.clip();
@@ -249,8 +252,10 @@
     bars(c, W, H, V, S, F) {
       const f = E.fn(F.get('f').a[0], ['n']), n = Math.round(num(F.get('n').a[0])), v = [...Array(n)].map((_, i) => f(i + 1)), tot = F.get('sum'), run = []; v.reduce((a, b, i) => (run[i] = a + b), 0);
       const w = (W - 36) / n, neg = v.some(x => x < 0) && !tot, solid = w >= 15 && !neg, bw = Math.min(w - 2, 64), u = solid ? bw / 4 : 0, y = H - 30, base = neg ? (H - 20) / 2 : y, max = tot ? Math.max(...run) : Math.max(...v.map(Math.abs)), k = ((neg ? base : y) - 44 - 2 * u) / max, P = [TONE.sun, TONE.rose, TONE.sky, TONE.orange, TONE.lilac, TONE.mint];
+      G.Art.behind(c, ['bars', W, H, n, k, base, neg, !!tot, v], c => {
       hills(c, W, H); if (solid) shade(c, W / 2, y - u + 3, W * .5, 13, .16); else if (neg) line(c, 0, base, W, base, MEAN.mute, 2); else axis(c, 0, y, W, 10, W - 10);
       v.forEach((a, i) => { const x = 18 + i * w, hh = Math.abs(a) * k, low = tot ? (run[i] - a) * k : 0, cx = x + w / 2; if (solid) { if (tot && i) block(c, cx, y, bw, low, TONE.stone, { lid: 0 }); block(c, cx, y - low, bw, Math.max(2, hh), P[i % 6]); return; } if (tot && i) { c.fillStyle = TONE.stone.top; c.fillRect(x + .5, base - low, Math.max(1, w - 1.5), low); } rr(c, x + 1, a >= 0 ? base - low - hh : base, Math.max(1.5, w - 3), Math.max(2, hh), 4); paint(c, a < 0 ? INK : P[i % 6].left); });
+      });
       if (F.get('lab')) T(c, F.get('lab').s, W / 2, 20, { size: 18, al: 'center', bg: '#fff', max: W - 4 });
       for (const p of F.all('h')) { const yy = base - 2 * u - num(p.a[0]) * k; line(c, 0, yy, W, yy, INK, 2.2, [7, 6]); if (p.a[1]) T(c, tail(p, 1), W - 8, yy - 15, { size: 15, al: 'right', bg: INK, col: MILK }); }
     },
@@ -258,8 +263,8 @@
     /* ---------- ask: Any holds up a sheet; used when a question needs no picture ---------- */
     ask(c, W, H, V, S, F, t) {
       const L = (S.R && S.R.show) || [], n = L.length, size = Math.min(26, W * .058, n ? (H * .5) / n * .52 : 40); c.font = `720 ${size}px ${G.Tokens.font.ui}`;
-      const w = Math.min(W * .94, Math.max(W * .4, ...L.map(s => c.measureText(s.replace(/[_~^]/g, '')).width + 54))), h = n ? Math.max(60, n * size * 1.75 + 30) : 0, x = (W - w) / 2, top = n ? 12 : 0, room = H - top - h, cast = [{ who: S.who && S.who !== 'any' ? S.who : 'emu', x: .24, mood: 'ok' }, { who: 'any', x: .77, mood: S.shown === true ? 'ok' : 'talk' }];
-      if (room > 214) { c.save(); c.translate(0, H - room); B.island(c, W, room, V, { place: S.place, cast, on: -1 }, t, 1); c.restore(); }
+      const w = Math.min(W * .94, Math.max(W * .4, ...L.map(s => c.measureText(s.replace(/[_~^]/g, '')).width + 54))), h = n ? Math.round(Math.max(60, n * size * 1.75 + 30)) : 0, x = (W - w) / 2, top = n ? 12 : 0, room = H - top - h, cast = [{ who: S.who && S.who !== 'any' ? S.who : 'emu', x: .24, mood: 'ok' }, { who: 'any', x: .77, mood: S.shown === true ? 'ok' : 'talk' }];
+      if (room > 214) { c.save(); c.translate(0, top + h); B.island(c, W, room, V, { place: S.place, cast, on: -1 }, t, 1); c.restore(); } // moved by whole pixels: a pattern between two pixels is slow
       else { hills(c, W, H); const g = Math.min(H * .62, W * .34, 190), y = H - 14; cast.forEach((p, i) => guy(c, p.who, p.mood, i ? W - g * .46 : g * .46, y, g)); }
       if (n) { box(c, x, top, w, h, 16, '#ffffff', { lip: 6 }); L.forEach((s, i) => T(c, s, W / 2, top + 12 + (i + .5) * (h - 30) / n, { size, al: 'center', w: 700 })); }
     }

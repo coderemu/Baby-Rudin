@@ -13,7 +13,9 @@
   // formulas stay in one piece: no line break around + − = < and friends
   const deep = a => lean(a).replace(/\{([^}]+)\}/g, '<sub>$1</sub>');
   const lean = a => a.replace(/(?<![A-Za-z])([a-zA-Z])(?![A-Za-z])/g, '<i>$1</i>'), small = t => B.flat(String(t)).replace(/\^([^^<>]+)\^/g, (m, a) => `<sup>${deep(a)}</sup>`).replace(/~([^~<>]+)~/g, (m, a) => `<sub>${deep(a)}</sub>`);
-  const nb = t => small(t).replace(/(\([^()\s]{1,14},) (?=[^()\s]{1,14}\))/g, '$1\u00a0').replace(/ ([−+=×÷≤≥·∈∉∩∪]|&lt;|&gt;)(?= )/g, '\u00a0$1').replace(/([−+=×÷≤≥·∈∉∩∪]|&lt;|&gt;) (?=\S)/g, '$1\u00a0');
+  // a short bracket stays on one line, and so does a dash with its bracket: [A, B], (t − α), f′(x)
+  const hold = h => h.replace(/[([](?:[^()[\]]|\([^()]*\))*[)\]]/g, m => (m.replace(/<[^>]+>|&\w+;/g, '').length <= 14 ? m.replace(/ (?![^<]*>)/g, '\u00a0') : m)).replace(/([′″])\(/g, '$1\u2060(');
+  const nb = t => hold(small(t)).replace(/(\([^()\s]{1,14},) (?=[^()\s]{1,14}\))/g, '$1\u00a0').replace(/ ([−+=×÷≤≥·∈∉∩∪]|&lt;|&gt;)(?= )/g, '\u00a0$1').replace(/([−+=×÷≤≥·∈∉∩∪]|&lt;|&gt;) (?=\S)/g, '$1\u00a0');
   const g = window.Game = { scenes: [], by: {}, V: {}, S: null };
   const V = g.V;
 
@@ -30,10 +32,10 @@
     for (const [k, o] of tw) { const u = Math.min(1, Math.max(0, (t - o.t0) / o.ms)); V[k] = o.a + (o.b - o.a) * o.e(u); if (u >= 1) tw.delete(k); }
     draw(t); clearTimeout(slow); if (tw.size) kick(); else if (!RM && !document.hidden && (st.k === 'talk' || board() === 'umbrellas')) slow = setTimeout(kick, st.k === 'talk' ? 30 : 0);
   }
-  function draw(t) { if (!W || !g.S || !st || st.k === 'keep') return; const d = Math.min(3, devicePixelRatio || 1); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H); B.F = B.HUE[sc.hue]; if (g.S.before) g.S.before(); B[board()](ctx, W, H, V, g.S, t || 0); }
+  function draw(t) { if (!W || !g.S || !st || st.k === 'keep') return; const d = Math.min(3, devicePixelRatio || 1); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H); B.F = B.HUE[sc.hue]; if (g.S.before) g.S.before(); ctx.save(); B[board()](ctx, W, H, V, g.S, t || 0); ctx.restore(); } // save: a gradient left over from the last frame would make the first pattern slow
   new ResizeObserver(() => { const r = $('#tray').getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); draw(performance.now()); }).observe($('#tray'));
   document.addEventListener('visibilitychange', kick); Art.onready = kick; Icon.fill();
-  g.size = () => [W, H];
+  g.size = () => [W, H]; g.draw = draw;
 
   /* ---------- controls ---------- */
   let live = [];
@@ -165,7 +167,7 @@
     const h = $('#hint'); h.hidden = !!vd || !u.hint; h.onclick = () => { hinted = true; words(u); };
     const b = $('#back'), keep = st.k === 'keep'; b.setAttribute('aria-label', keep ? 'Play this scene again' : 'Back'); b.innerHTML = Icon(keep ? 'again' : 'prev'); b.hidden = !!vd || (!keep && !i && !(st.k === 'talk' && g.S.line)); b.onclick = () => { if (keep) return start(sc.id); if (K[st.k].back && K[st.k].back()) return; if (i) mount(i - 1, true); };
   }
-  function keepCard(n) { const F = sc.friend; $('#keep').innerHTML = `<div class="big" role="img" aria-label="${n} of 3 stars">${[0, 1, 2].map(k => Pict.thing(k < n ? 'star' : 'off')).join('')}</div><article class="tool"><header>${Pict.confetti()}${Art.guy(F, 'happy')}<span class="stamp">PASSED</span></header><h2>${sc.tool || sc.name}</h2><ul>${st.lines.map(t => `<li>${nb(t)}</li>`).join('')}</ul>${st.show ? `<p class="show">${st.show}</p>` : ''}${sc.items && sc.items.length ? `<div class="got" aria-label="Your new cards">${sc.items.slice(0, 18).map(x => `<span class="id">${x}</span>`).join('')}</div>` : ''}<div class="bk">${sc.free ? '' : '<b>In the book</b>'}${st.sym ? `<p class="sym">${nb(st.sym)}</p>` : ''}${nb(st.book)}</div></article>`; feel(true); for (let k = 0; k < n; k++) later(120 + k * 150, () => Sound.play('star', k)); later(620, () => Sound.play('stamp')); }
+  function keepCard(n) { const F = sc.friend; $('#keep').innerHTML = `<div class="big" role="img" aria-label="${n} of 3 stars">${[0, 1, 2].map(k => Pict.thing(k < n ? 'star' : 'off')).join('')}</div><article class="tool"><header>${Pict.confetti()}${Art.guy(F, 'happy')}<span class="stamp">PASSED</span></header><h2>${sc.tool || sc.name}</h2><ul>${st.lines.map(t => `<li>${nb(t)}</li>`).join('')}</ul>${st.show ? `<p class="show">${hold(st.show)}</p>` : ''}${sc.items && sc.items.length ? `<div class="got" aria-label="Your new cards">${sc.items.slice(0, 18).map(x => `<span class="id">${x}</span>`).join('')}</div>` : ''}<div class="bk">${sc.free ? '' : '<b>In the book</b>'}${st.sym ? `<p class="sym">${nb(st.sym)}</p>` : ''}${nb(st.book)}</div></article>`; feel(true); for (let k = 0; k < n; k++) later(120 + k * 150, () => Sound.play('star', k)); later(620, () => Sound.play('stamp')); }
 
   /* ---------- the sentence tiles ---------- */
   const by = c => (c.who === 'goal' ? null : c.by || (c.who === 'any' ? 'any' : 'emu'));

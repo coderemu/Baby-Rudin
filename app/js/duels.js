@@ -190,7 +190,7 @@
       cards: () => [mv('l', 'any', 'For any list of rows'), mv('r', 'some', 'there is some row'), mv('g', 'goal', 'that is not on the list')],
       verdict(S) { const k = S.rows.findIndex(r => r.every((v, j) => v === S.you[j])); if (k < 0) { S.diag = S.rows.every((r, i) => r[i] !== S.you[i]); return [true, S.diag ? 'You flipped the diagonal. Your row differs from every row on the list, each time in a different place.' : 'It isn’t on the list. You were lucky, though: with an endless list, looking at every row takes for ever.']; } S.hit = Array(n).fill(true); return [false, `That is my row ${k + 1}.`]; },
       retry(S) { S.hit = null; }, toRule(S) { S.diag = true; S.hit = null; S.you = S.rows.map((r, i) => (r[i] === '0' ? '1' : '0')); },
-      test: rule => (rule.ok ? null : { at: 2, why: rule.why || 'Any only has to put that row on the list.' })
+      test: rule => (rule.ok ? null : { at: 2, why: 'Any only has to put that row on the list.' })
     });
     step.probe = {}; void cross; return step;
   }
@@ -206,7 +206,7 @@
       say: S => S.r.say, hint: () => sp.hint || 'Hum along with a note and look at the pink area. Divide it by π, and you have the volume of that note.',
       cards: (S, rule) => [mv('f', 'any', 'For any tune made of these notes'), mv('c', 'some', 'there are some volumes', rule ? null : S.c.map(neg).join(', ')), mv('g', 'goal', 'so that nothing is left over')],
       verdict(S) { S.hum = 0; const d = S.c.map((v, i) => v - S.r.c[i]); return loud(d) ? [false, `The difference still hums: ${d.map((v, i) => v ? `note ${i + 1} is ${Math.abs(v)} too ${v > 0 ? 'high' : 'low'}` : '').filter(Boolean)[0]}.`.replace('too high', 'too loud').replace('too low', 'too quiet')] : [true, 'Your mix lies exactly on Any’s tune. The difference is silent.']; },
-      toRule(S) { S.hum = 1; }, test: rule => (rule.ok ? null : { at: 3, why: rule.why || 'The other notes sound at the same time.' })
+      toRule(S) { S.hum = 1; }, test: rule => (rule.ok ? null : { at: 3, why: 'The other notes sound at the same time.' })
     });
     step.probe = { rounds }; return step;
   }
@@ -224,7 +224,7 @@
       say: S => S.r.say, hint: S => sp.hint || (S.r.form === 'twist' ? 'Go once around the ring and count how often you have to change direction.' : 'Look at one inner edge. The tile on its left walks it one way. Then the tile on its right has to walk it the other way.'),
       cards: S => [mv('t', 'any', `For ${nice2[S.r.form]} of ${S.r.n} tiles`), mv('d', 'some', 'there are some directions'), mv('g', 'goal', 'so that every inner edge cancels')],
       verdict(S) { const L = left(S.turns, S.r.form), n = L.filter(Boolean).length; if (!n) return [true, S.r.form === 'ring' ? 'Every inner edge cancels. What’s left is the outer rim and the inner rim, in opposite directions.' : 'Every inner edge is walked once each way and cancels. Only the outside is left.']; if (S.r.form === 'twist') return [false, sp.never || 'However you turn them, one edge is always left. After one round the first tile meets the last one upside down. This ring has only one side.', 'Any wins']; return [false, `${n === 1 ? 'One inner edge is' : n + ' inner edges are'} walked twice in the same direction. They don’t cancel.`]; },
-      toRule(S) { S.r = rounds[0]; S.fig = `tiles ${S.r.form} ${S.r.n}`; S.turns = Array(S.r.n).fill(1); }, test: rule => (rule.ok ? null : { at: 2, why: rule.why || 'Any only has to look at the first inner edge.' })
+      toRule(S) { S.r = rounds[0]; S.fig = `tiles ${S.r.form} ${S.r.n}`; S.turns = Array(S.r.n).fill(1); }, test: rule => (rule.ok ? null : { at: 2, why: 'Any only has to look at the first inner edge.' })
     });
     step.probe = { rounds, left }; return step;
   }

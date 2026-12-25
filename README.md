@@ -27,7 +27,7 @@ Claude Code then works through `docs/10-build-plan.md`: it checks the kit, build
 | `CLAUDE.md` | What Claude Code reads at every start |
 | `PROMPT.md` | The prompts |
 | `docs/` | Twelve documents, one question each: product, story, writing scenes, gameplay, architecture, design system, boards, maths, testing, build plan, engagement, decisions |
-| `app/` | The running app: 134 scenes, 59 duels, 102 proofs, 414 cards |
+| `app/` | The running app: 134 scenes, 64 duels, 102 proofs, 414 cards |
 | `content/` | All texts: scenes, cards, exercises, letters, the index of the book, the words we use |
 | `design/` | Tokens, the component page, 381 SVGs, 44 pictures, your reference pictures |
 | `reference/` | Your PDF, the same in parts of ten pages, its text, and the Lean project |

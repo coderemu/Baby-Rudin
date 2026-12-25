@@ -162,7 +162,7 @@
   };
   // the island with its friends, as large as fits; plain leaves the empty sky out
   B.island = function (c, W, H, V, S, t = 0, plain = 0) {
-    const k = Math.min(W / 372, H / (plain ? 300 : 322), 1.75), room = H - 322 * k, X = W / 2, Y = H - Math.min(26, room * .3) - (BOX[1] - MID[1] - 4) * k, place = G.Places.PLACE[S.place] ? S.place : 'open', y = Math.sin(t / 2600) * (B.still ? 0 : 1);
+    const k = Math.min(W / 372, H / (plain ? 334 : 322), 1.75), room = H - 322 * k, X = W / 2, Y = H - Math.min(26, room * .3) - (BOX[1] - MID[1] - 4) * k, place = G.Places.PLACE[S.place] ? S.place : 'open', y = Math.sin(t / 2600) * (B.still ? 0 : 1);
     hills(c, W, H); if (room > 90 && !plain) for (const [u, v, s] of [[.16, .3, .62], [.8, .5, .8]]) G.Art.put(c, 'cloud', [-40, -36, 80, 62], () => G.Props.cloud(0, 0, 0, 1, 0), W * u - 40 * s + y * 5, room * v - 30 * s, s * Math.min(1.2, k));
     const island = part => G.Art.put(c, `place-${place}-${part}`, [0, 0, ...BOX], () => G.Places.draw(place, part), X - MID[0] * k, Y - MID[1] * k, k); island('back');
     // left and right on the screen become places along the road; whoever comes in walks up the road from its end

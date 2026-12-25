@@ -39,6 +39,11 @@ What was decided, why, and what was turned down. When you decide something that 
 | The sum of the lamps is a yellow line on off-white | One document said yellow, the plan said white. A white line can’t be seen on our paper, and yellow is what’s yours. Any’s dashed 1 is ink | A night board |
 | The statements in Lean aren’t in the repository | The Lean project has no licence. `npm run lean` makes the file from your own copy in two seconds, and without it the card says so | Committing somebody else’s text |
 | A definition in Lean is shown whole, a theorem without its proof | For a theorem the statement ends at `:=`. For a definition the part after `:=` is the statement | Cutting everything at `:=`, which leaves “def pma6_1_contract : Prop” |
+| The speed test also counts the painting | On a computer without a graphics chip the browser puts the painting off, so a board looked fast in the numbers and slow on the screen. The test reads one pixel back, which makes it paint at once | Measuring only our own code |
+| A picture that keeps its size is kept as an exact copy on whole pixels | Scaling big pictures anew in every frame took up to 65 ms. Now the slowest board takes about 14.5. A friend who breathes has one copy for each of the few sizes, and the country behind the pin, a tower of bricks and a shadow are one picture each | Smaller pictures, which would be blurred |
+| The speed test spreads its frames over five rounds | In one go a hiccup of the computer hit all frames of one board: the same picture took 3 ms or 20, and each run blamed another one. The limit and the middle value are the same as before | A higher limit |
+| The speed test draws the figure of every question | The app picks a question at random, so the slowest figure of all, the road with nothing but corners, was only met now and then. Its sum is now worked out once and remembered | Hoping to meet it |
+| Short brackets don’t break across two lines | “[B, / C]” and “(t − / α)²” are hard to read on a phone. Up to 14 signs stay together, longer ones may break | No rule, or wider cards |
 
 ## The five signature boards
 

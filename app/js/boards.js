@@ -83,7 +83,10 @@
     f([[x - q, y - u], [x, y], [x, y - h], [x - q, y - u - h]], o.left || ramp.left); f([[x + q, y - u], [x, y], [x, y - h], [x + q, y - u - h]], o.right || ramp.right);
     if (o.lid !== 0) { const g = c.createLinearGradient(0, y - h - 2 * u, 0, y - h); g.addColorStop(0, ramp.glow); g.addColorStop(1, ramp.top); f([[x, y - h], [x + q, y - u - h], [x, y - 2 * u - h], [x - q, y - u - h]], g); }
   }
-  const shade = (c, x, y, rx, ry, a = .2) => { const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(74,63,99,${a})`); g.addColorStop(.6, `rgba(74,63,99,${a * .7})`); g.addColorStop(1, 'rgba(74,63,99,0)'); c.save(); c.translate(x, y); c.scale(rx, ry); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); c.restore(); };
+  // the soft shadow under a thing: one round spot, painted once for each strength, then only stretched
+  const spots = new Map(), spot = a => { let q = spots.get(a); if (!q) { q = document.createElement('canvas'); q.width = q.height = 256; const d = q.getContext('2d'); d.translate(128, 128); d.scale(128, 128); blur(d, a); if (spots.size > 30) spots.clear(); spots.set(a, q); } return q; };
+  const blur = (c, a) => { const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(74,63,99,${a})`); g.addColorStop(.6, `rgba(74,63,99,${a * .7})`); g.addColorStop(1, 'rgba(74,63,99,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); };
+  const shade = (c, x, y, rx, ry, a = .2) => { if (typeof document !== 'undefined' && c.canvas) { c.drawImage(spot(Math.round(a * 100) / 100), x - rx, y - ry, 2 * rx, 2 * ry); return; } c.save(); c.translate(x, y); c.scale(rx, ry); blur(c, a); c.restore(); };
   B.towers = function (c, W, H, V, S) {
     const cw = Math.min(150, W * .33, H * .5), u = cw / 4, base = H - 44, top = 62 + 2 * u, max = Math.max(V.max || 10, 1), g = Math.max(20, W * .07), px = v => Math.max(6, (base - top) * v / max);
     hills(c, W, H); const cols = S.order === 'late' ? ['y', 'n'] : ['n', 'y']; let hy = S.y == null ? 0 : px(S.y), hn = S.n == null ? 0 : px(V.n == null ? S.n : V.n);

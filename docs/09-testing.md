@@ -7,7 +7,7 @@ npm test                          everything, about ten minutes
 npm run test:fast                 content, design, figures, maths: a few seconds, no browser
 ```
 
-If `npm test` ends with “All 10 tests are fine”, the kit is in order. A line that starts with `WRONG:` says what’s off and where.
+If `npm test` ends with “All 11 tests are fine”, the kit is in order. A line that starts with `WRONG:` says what’s off and where.
 
 | Test | What it checks |
 |---|---|
@@ -21,6 +21,7 @@ If `npm test` ends with “All 10 tests are fine”, the kit is in order. A line
 | `wrong` | Plays them with a wrong answer first wherever there is one, at 390 × 750, by touch |
 | `wide` | Plays them at 1280 × 760 |
 | `offline` | `dist/` works with the server switched off |
+| `speed` | With the processor slowed down four times: the first scene can be pressed within 2.5 s, one frame of the ten slowest boards takes less than 16 ms in the middle, and no file at the start is bigger than 600 KB. It runs alone at the end, because its neighbours would slow it down. `node tests/speed.mjs all` lists more boards |
 
 `node tests/run.mjs maths app` runs only these two. Tests that don’t depend on each other run side by side; `JOBS=1 npm test` runs them one at a time.
 

@@ -91,11 +91,14 @@
     c.restore();
   }
   B.pin = function (c, W, H, V, S) {
-    const u = Math.min((W - 30) / 2.1, (H - 26) / 1.45), cx = W / 2, cy = H / 2, m = S.r.m, a = m.t * Math.PI / 180, w = V.px == null ? S.at : [V.px, V.py], fr = frame(-1, 1, -2 / 3, 2 / 3, cx - u, cy - u * 2 / 3, 2 * u, u * 4 / 3), { X, Y } = fr; S.fr = fr; hills(c, W, H);
+    const u = Math.min((W - 30) / 2.1, (H - 26) / 1.45), cx = W / 2, cy = H / 2, m = S.r.m, a = m.t * Math.PI / 180, w = V.px == null ? S.at : [V.px, V.py], fr = frame(-1, 1, -2 / 3, 2 / 3, cx - u, cy - u * 2 / 3, 2 * u, u * 4 / 3), { X, Y } = fr; S.fr = fr;
+    G.Art.behind(c, ['pin', W, H, m.s, m.t, m.dx, m.dy, !!S.nest], c => {
+    hills(c, W, H);
     box(c, cx - u - 5, cy - u * 2 / 3 - 5, 2 * u + 10, u * 4 / 3 + 16, 10, TONE.grass.top, { lip: 8 }); c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip(); c.translate(cx, cy); c.scale(u, -u); land(c, u);
     // the map, and once you've found the place, the map on the map, and so on
     for (let k = 0, z = 1; k < (S.nest ? 12 : 1) && z * u > 6; k++) { c.transform(m.s * Math.cos(a), m.s * Math.sin(a), -m.s * Math.sin(a), m.s * Math.cos(a), m.dx, m.dy); z *= m.s; if (m.s >= 1) c.globalAlpha = .86; land(c, u, true); if (m.s >= 1) break; }
-    c.restore(); const T0 = S.trail, end = w; T0.forEach((p, i) => { const q = i < T0.length - 1 ? T0[i + 1] : end; line(c, X(p[0]), Y(p[1]), X(q[0]), Y(q[1]), INK, 3); }); T0.forEach((p, i) => { dot(c, X(p[0]), Y(p[1]), 5, INK); });
+    c.restore(); });
+    const T0 = S.trail, end = w; T0.forEach((p, i) => { const q = i < T0.length - 1 ? T0[i + 1] : end; line(c, X(p[0]), Y(p[1]), X(q[0]), Y(q[1]), INK, 3); }); T0.forEach((p, i) => { dot(c, X(p[0]), Y(p[1]), 5, INK); });
     if (S.ring && S.shown) { line(c, X(w[0]), Y(w[1]), X(S.ring[0]), Y(S.ring[1]), INK, 2.4, [5, 5]); dot(c, X(S.ring[0]), Y(S.ring[1]), 9, '#ffffff', true); }
     needle(c, X(w[0]), Y(w[1]));
   };

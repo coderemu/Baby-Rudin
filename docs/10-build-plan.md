@@ -2,7 +2,7 @@
 
 ## Where the kit stands
 
-The app in `app/` runs from the first scene to the last. All 134 scenes, 486 questions, 102 proofs, 59 duels, 414 cards, 287 exercises and 12 letters are in. All tests pass. So you don’t start with an empty folder: you take over a finished first version and build what makes it special.
+The app in `app/` runs from the first scene to the last. All 134 scenes, 486 questions, 102 proofs, 64 duels, 414 cards, 287 exercises and 12 letters are in. All tests pass. So you don’t start with an empty folder: you take over a finished first version and build what makes it special.
 
 What’s still open:
 
@@ -18,7 +18,7 @@ Milestones M0 to M8 are for Claude Code alone. M9 needs you. Work from top to bo
 
 ## Every milestone ends the same way
 
-1. `npm test` prints “All 10 tests are fine”.
+1. `npm test` prints “All 11 tests are fine”.
 2. The pictures of what changed have been looked at: 390 × 750, 700 × 900 and 1280 × 760.
 3. New parts are on the component page, and the document that belongs to them is up to date.
 4. The boxes are ticked, and everything is committed.
@@ -112,11 +112,11 @@ The most careful part. The PDF is a scan, so look at the pages, not only at the 
 
 ## M8 Speed, and one more look at everything
 
-- [ ] `tests/speed.mjs`, added to `tests/run.mjs`: with the processor slowed down four times, the first scene can be pressed within 2.5 s; the middle value of drawing one frame is under 16 ms for the slowest ten boards; nothing the app loads at the start is bigger than 600 KB
-- [ ] Fix whatever is over the limit. Usual reasons: a sum that’s computed anew for every pixel, a pattern that’s made in every frame
-- [ ] Play twelve scenes, one per chapter, with pictures in all three sizes. Compare each picture with `docs/06-design-system.md`, part “Before you say it’s finished”
-- [ ] Read the stories of all chapters in one go, as somebody who hasn’t seen them. Fix lines that explain too much, repeat a picture or sound like a schoolbook
-- [ ] `npm run svg`, `npm run shots`
+- [x] `tests/speed.mjs`, added to `tests/run.mjs`: with the processor slowed down four times, the first scene can be pressed within 2.5 s; the middle value of drawing one frame is under 16 ms for the slowest ten boards; nothing the app loads at the start is bigger than 600 KB
+- [x] Fix whatever is over the limit. Usual reasons: a sum that’s computed anew for every pixel, a pattern that’s made in every frame
+- [x] Play twelve scenes, one per chapter, with pictures in all three sizes. Compare each picture with `docs/06-design-system.md`, part “Before you say it’s finished”
+- [x] Read the stories of all chapters in one go, as somebody who hasn’t seen them. Fix lines that explain too much, repeat a picture or sound like a schoolbook
+- [x] `npm run svg`, `npm run shots`
 
 **Done when** eleven tests are fine (change the number in this file and in `PROMPT.md`), and the list of what you changed in the texts is in the commit message.
 
