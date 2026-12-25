@@ -103,10 +103,10 @@ The full description is in `docs/07-boards.md`, part “Five boards for a finger
 
 The most careful part. The PDF is a scan, so look at the pages, not only at the text files.
 
-- [ ] For each chapter: open its pages in `reference/book/parts`, 10 to 15 at a time, and compare every card (`## cards` in `content/scenes/`) and every keep card with the page: all conditions there? the right direction? the right letters? the right kind (definition, theorem, example)?
-- [ ] Where a card leaves something out, compare with the Lean statement and decide whether it matters
-- [ ] Correct in `content/`, then `npm run content`
-- [ ] Write one line per chapter into `docs/13-checked.md`: pages read, cards checked, what was changed and why
+- [x] For each chapter: open its pages in `reference/book/parts`, 10 to 15 at a time, and compare every card (`## cards` in `content/scenes/`) and every keep card with the page: all conditions there? the right direction? the right letters? the right kind (definition, theorem, example)?
+- [x] Where a card leaves something out, compare with the Lean statement and decide whether it matters
+- [x] Correct in `content/`, then `npm run content`
+- [x] Write one line per chapter into `docs/13-checked.md`: pages read, cards checked, what was changed and why
 
 **Done when** `docs/13-checked.md` has eleven lines, and the numbers in it add up to 414.
 
