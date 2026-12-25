@@ -22,7 +22,7 @@ If `npm test` ends with “All 10 tests are fine”, the kit is in order. A line
 | `wide` | Plays them at 1280 × 760 |
 | `offline` | `dist/` works with the server switched off |
 
-`node tests/run.mjs maths app` runs only these two.
+`node tests/run.mjs maths app` runs only these two. Tests that don’t depend on each other run side by side; `JOBS=1 npm test` runs them one at a time.
 
 ## One scene
 

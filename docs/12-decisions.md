@@ -30,6 +30,8 @@ What was decided, why, and what was turned down. When you decide something that 
 | Questions keep their place in the list | Adding a step to a scene must not throw away what the notebook knows | Ids with the number of the step |
 | The app says everything in its own words | Rudin’s text belongs to its publisher. And our own words are the point | Quotes from the book |
 | Exercises are ticked by you | An app that claims to check proofs would be wrong too often | Multiple choice for exercises |
+| Tests run side by side | `npm test` took eleven minutes, most of it waiting for one browser. Three at a time do the same checks sooner. `JOBS=1 npm test` is the old way | Fewer scenes or sizes |
+| `.gitignore` says `/reference/` | Without the slash it also hid `design/reference/README.md`, which other documents point to. The book and the Lean project stay out as before | |
 
 ## The five signature boards
 

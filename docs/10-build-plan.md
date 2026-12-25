@@ -29,11 +29,11 @@ If a step in this plan turns out to be wrong, change the plan, say why in `docs/
 
 ## M0 Take over
 
-- [ ] `npm install`, then `npx playwright install chromium`
-- [ ] `npm test`. All ten have to pass before anything is changed
-- [ ] `git init`, first commit: “The kit, as delivered”. Check with `git status` that `reference/` isn’t in it
-- [ ] Look at `design/screens/phone/`, `design/screens/desktop/` and `design/reference/`, so you know what it has to look like
-- [ ] Read `docs/02-story.md`, `docs/06-design-system.md` and `docs/07-boards.md`
+- [x] `npm install`, then `npx playwright install chromium`
+- [x] `npm test`. All ten have to pass before anything is changed
+- [x] First commit (the repository was there already, so no `git init`): “The kit, as delivered”. Check with `git status` that `reference/` isn’t in it
+- [x] Look at `design/screens/phone/`, `design/screens/desktop/` and `design/reference/`, so you know what it has to look like
+- [x] Read `docs/02-story.md`, `docs/06-design-system.md` and `docs/07-boards.md`
 
 **Done when** the tests are fine and `git log` shows one commit.
 
