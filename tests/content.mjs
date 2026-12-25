@@ -1,5 +1,5 @@
 // content.mjs: is the content complete, and does it fit together? No browser needed.
-import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { suite, load, text, plain, ROOT } from './lib.mjs';
+import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { suite, load, text, plain, ROOT } from './lib.mjs'; import { all as leans, there } from '../tools/lean.mjs';
 const is = suite('content'), G = load('js/tokens.js', 'js/icons.js', 'js/core.js', 'js/expr.js', 'js/signs.js', 'js/iso.js', 'js/cast.js', 'js/cast2.js', 'js/props.js', 'js/places.js', 'js/art.js', 'data/scenes.js', 'data/items.js', 'data/exercises.js', 'data/letters.js'), D = G.SceneData, meta = JSON.parse(text('content', 'book', 'meta.json')), ids = Object.keys(meta);
 
 /* ---------- made files are up to date ---------- */
@@ -45,10 +45,15 @@ is('the friends are the same in the tool and in the drawings', words('FRIENDS') 
 is('the grounds are the same', words('GROUNDS') === Object.keys(G.Tokens.ground).sort().join()); is('the figures are the same', JSON.stringify(KINDS) === JSON.stringify(FIG));
 const places = Object.keys(G.Places.PLACE).sort().join(); is('the places are the same', words('PLACES') === places, places);
 
+/* ---------- the statements in Lean: only where the Lean project is, because it isn't in the repository ---------- */
+if (there()) { const { out, lost } = leans(), L = Object.entries(out); is('414 statements in Lean, in the order of the book', Object.keys(out).join() === ids.join(), L.length); is('every name of the Lean project was found', !lost.length, lost); for (const [i, t] of L) { is(`${i} has a statement in Lean`, /^(?:@\[|(?:private |protected |noncomputable )*(?:theorem|lemma|def|abbrev|structure|class|inductive|instance)\b)/.test(t), t.slice(0, 60)); is(`${i}: the statement, not the proof, and no comment`, !/:=\s*by\b|\/-|-\/|--/.test(t)); is(`${i}: every bracket is closed`, ['()', '[]', '{}', '⟨⟩', '⦃⦄'].every(([a, b]) => t.split(a).length === t.split(b).length)); }
+  is('2.41 is closed and bounded, compact, and a limit point for every endless part', /IsClosed E ∧ Bornology\.IsBounded E/.test(out['2.41']) && /RudinCompact E ↔ InfiniteSubsetAccumulation E/.test(out['2.41'])); }
+else console.log('  The Lean project isn’t on this computer, so its statements weren’t checked.');
+
 /* ---------- files that must be there ---------- */
 for (const f of ['CLAUDE.md', 'README.md', 'PROMPT.md', 'app/index.html', 'app/sw.js', 'app/manifest.webmanifest', 'design/ui-kit.html', 'design/tokens.json', 'design/svg/name/name-block.svg', 'design/objects.js', 'content/notation.md', 'content/exercises.md', 'content/letters.md', ...['01-product', '02-story', '03-writing-scenes', '04-gameplay', '05-architecture', '06-design-system', '07-boards', '08-maths', '09-testing', '10-build-plan', '11-engagement', '12-decisions'].map(d => `docs/${d}.md`)]) is(`${f} is there`, fs.existsSync(path.join(ROOT, f)));
 // links between the documents. Some files come later: the pictures of a test, and what the build plan is going to make
-const LATER = ['tests/shots/', 'tools/lean.mjs', 'app/data/lean.js', 'tests/speed.mjs', 'docs/13-checked.md', 'content/scenes/chNN.md'], BOOK = fs.existsSync(path.join(ROOT, 'reference')); // the book isn't in the repository
+const LATER = ['tests/shots/', 'app/data/lean.js', 'tests/speed.mjs', 'docs/13-checked.md', 'content/scenes/chNN.md'], BOOK = fs.existsSync(path.join(ROOT, 'reference')); // the book isn't in the repository
 const md = d => (fs.existsSync(path.join(ROOT, d)) ? fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap(e => (e.isDirectory() ? md(d + '/' + e.name) : e.name.endsWith('.md') ? [d + '/' + e.name] : [])) : []);
 for (const f of ['CLAUDE.md', 'README.md', 'PROMPT.md', ...md('docs'), ...md('.claude')].filter(f => fs.existsSync(path.join(ROOT, f)))) for (const m of text(f).matchAll(/`((?:docs|app|content|design|tools|tests|reference)\/[\w./-]+)`|\]\(((?!http|#)[^)]+)\)/g)) { const to = m[1] || path.join(path.dirname(f), m[2]); is(`${f} → ${to}`, fs.existsSync(path.join(ROOT, to.replace(/[.,]$/, ''))) || (/^reference\//.test(to) && !BOOK) || LATER.includes(to)); }
 is.end();

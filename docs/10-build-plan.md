@@ -91,11 +91,11 @@ The full description is in `docs/07-boards.md`, part “Five boards for a finger
 
 ## M6 The Lean statement on the card
 
-- [ ] `tools/lean.mjs`: for each number, read the file and line from `content/book/meta.json`, take the statement from there up to its `:=`, without the comments above it, and write `app/data/lean.js` as `window.Lean = { "2.41": "theorem …", … }`
-- [ ] The card gets a button “Show it in Lean”. It loads `data/lean.js` with a script tag the first time, so it still works from the disk and costs nothing before
-- [ ] The text stands in a box that scrolls sideways, in a monospace font, with signs like ∀ and ε readable
-- [ ] `npm run lean`, and a check in the content test: 414 entries, none empty, none with `:= by` inside
-- [ ] The Lean project came without a licence. `tools/release.mjs` leaves `data/lean.js` out of `dist/` unless it’s started with `--with-lean`, and the button hides itself when the file isn’t there
+- [x] `tools/lean.mjs`: for each number, read the file and line from `content/book/meta.json`, take the statement from there up to its `:=`, without the comments above it, and write `app/data/lean.js` as `window.Lean = { "2.41": "theorem …", … }`
+- [x] The card gets a button “Show it in Lean”. It loads `data/lean.js` with a script tag the first time, so it still works from the disk and costs nothing before
+- [x] The text stands in a box that scrolls sideways, in a monospace font, with signs like ∀ and ε readable
+- [x] `npm run lean`, and a check in the content test: 414 entries, none empty, none with `:= by` inside
+- [x] The Lean project came without a licence. `tools/release.mjs` leaves `data/lean.js` out of `dist/` unless it’s started with `--with-lean`, and the button hides itself when the file isn’t there
 
 **Done when** the card 2.41 shows the statement of its theorem on a phone, and the first start of the app loads no more than before.
 

@@ -21,6 +21,7 @@ The only build step turns texts and tokens into script files (`npm run build`). 
 | File | Source | Command |
 |---|---|---|
 | `app/data/scenes.js`, `app/data/items.js`, `app/data/exercises.js`, `app/data/letters.js` | `content/` | `npm run content` |
+| `app/data/lean.js` (only on your computer, never in the repository) | `reference/rudin-lean/` | `npm run lean` |
 | `app/css/tokens.css`, `app/js/tokens.js` | `design/tokens.json` | `npm run tokens` |
 | `design/svg/` | the drawing code | `npm run svg` |
 | `app/icons/` | the cube in `app/js/pictures.js` | `npm run icons` |
@@ -128,6 +129,8 @@ A new field: add it to `blank()` and to `clean()`, and give it a default. No ver
 **A page.** A `div class="page"` in `app/index.html`, a function in `PAGE` in `app/js/home.js`.
 
 ## Without a connection
+
+The Lean statements stay out of `dist/`, and the button on the card goes with them. `npm run release -- --with-lean` takes them along, once the author has said yes.
 
 `npm run release` copies `app/` to `dist/` and writes the list of all files into `dist/sw.js`, with a version made from their content. The browser then keeps the whole app (1.7 MB). When a file changes, the version changes, and the player gets the new app the next time they open it. The service worker is only registered over https, so it can’t get in your way while you build.
 

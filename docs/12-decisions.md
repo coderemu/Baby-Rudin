@@ -37,6 +37,8 @@ What was decided, why, and what was turned down. When you decide something that 
 | On the edge you look for the cold spot yourself | The plan put Crab at 1 and at −1 without you. Now you take Crab once round the line, and then both walks are shown | Only watching |
 | In the dust you may go on after five turns, and Any also names 7/31 | With the plan’s five numbers every one that got past the first cut stayed, so “it stays” was always right. 7/31 lies close to 1/4 and falls at cut 7. You know that a number stays when it’s back at a place where it has been | Five turns, then one question |
 | The sum of the lamps is a yellow line on off-white | One document said yellow, the plan said white. A white line can’t be seen on our paper, and yellow is what’s yours. Any’s dashed 1 is ink | A night board |
+| The statements in Lean aren’t in the repository | The Lean project has no licence. `npm run lean` makes the file from your own copy in two seconds, and without it the card says so | Committing somebody else’s text |
+| A definition in Lean is shown whole, a theorem without its proof | For a theorem the statement ends at `:=`. For a definition the part after `:=` is the statement | Cutting everything at `:=`, which leaves “def pma6_1_contract : Prop” |
 
 ## The five signature boards
 

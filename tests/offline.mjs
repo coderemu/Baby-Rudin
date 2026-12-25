@@ -3,6 +3,7 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 const is = suite('offline'), had = fs.existsSync(path.join(ROOT, 'dist')); execFileSync(process.execPath, [path.join(ROOT, 'tools', 'release.mjs')], { stdio: 'pipe' });
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'any-and-some-')); fs.cpSync(path.join(ROOT, 'dist'), dir, { recursive: true }); if (!had) fs.rmSync(path.join(ROOT, 'dist'), { recursive: true });
 const all = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(f => (f.isDirectory() ? all(path.join(d, f.name)) : [path.relative(dir, path.join(d, f.name))])); const files = all(dir); is('nothing from the book, the Lean project or the references is in dist/', !files.some(f => /\.pdf$|\.lean$|reference|\.md$/i.test(f)), files.filter(f => /\.pdf$|\.lean$|reference|\.md$/i.test(f)));
+is('nor are the statements in Lean, and no button asks for them', !files.some(f => /lean/i.test(f)) && !/data-lean/.test(fs.readFileSync(path.join(dir, 'index.html'), 'utf8')));
 const p = await open({ page: '', dir, w: 390, h: 844, touch: true, rm: true });
 // the app registers its worker only on https; here we do it by hand
 await p.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; }); await p.waitForTimeout(700); const base = p.url().split('#')[0];

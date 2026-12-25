@@ -16,6 +16,7 @@
     "svg": "node tools/export.mjs",
     "icons": "node tools/icons.mjs",
     "shots": "node tools/shots.mjs",
+    "lean": "node tools/lean.mjs",
     "release": "node tools/release.mjs"
   },
   "devDependencies": { "playwright": "^1.49.0" }

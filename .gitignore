@@ -5,6 +5,7 @@ tests/shots/
 
 # other people's work: stays on your computer
 /reference/
+/app/data/lean.js
 design/reference/*.png
 design/reference/*.jpg
 

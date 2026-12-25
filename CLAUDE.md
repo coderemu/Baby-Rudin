@@ -12,6 +12,7 @@ npm run build        content/ and design/tokens.json → app/data/, tokens.css, 
 npm run test:fast    content, design, figures, maths (15 seconds, no browser)
 npm test             everything (10 to 15 minutes)
 node tests/play.mjs settle wrong 390 750 pics    play one scene, pictures in tests/shots/
+npm run lean         reference/rudin-lean/ → app/data/lean.js, for “Show it in Lean” (stays on this computer)
 npm run svg · npm run shots · npm run release    drawings · pictures for design/screens · dist/
 ```
 

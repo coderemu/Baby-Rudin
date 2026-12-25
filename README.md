@@ -41,6 +41,7 @@ npm install                       once, for the tests
 npx playwright install chromium   once, the browser for the tests
 npm run dev                       the app on http://localhost:4173/app/
 npm test                          checks everything, 10 to 15 minutes
+npm run lean                      “Show it in Lean” on the cards, from your copy of the Lean project
 npm run release                   makes dist/, ready for a web host
 ```
 

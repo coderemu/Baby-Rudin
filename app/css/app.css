@@ -459,6 +459,8 @@ a.tl,button.tl{box-shadow:0 var(--lip-m) 0 var(--soft-lip),var(--e)}
 .sheet code{padding:1px 6px 2px;border-radius:6px;background:var(--soft);font:500 .875rem ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 .sheet .ln{font-size:var(--t-s);line-height:1.7}
 .sheet .row{margin-top:18px}
+.sheet #lean.row{margin-top:10px}.sheet #lean>p{margin-top:8px;color:var(--muted);font-size:var(--t-s)}
+.lean4 pre{margin:10px 0 0;padding:14px 16px 16px;border-radius:var(--r-m);background:var(--soft);font:500 .875rem/1.6 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono","AS Math Sans",monospace;white-space:pre;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 /* the exercises: a list like in the book, an empty plate means open, a pale one “on it”, a full one solved */
 .pg.xh{padding-top:84px}.xh .rb{position:absolute;left:0;top:8px}
 .xs{display:grid;gap:10px;margin-top:12px}
