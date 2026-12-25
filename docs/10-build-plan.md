@@ -124,7 +124,7 @@ The most careful part. The PDF is a scan, so look at the pages, not only at the 
 
 Here Claude Code has to stop and ask, because it needs an account of yours.
 
-- [ ] `npm run release` makes `dist/`: about 55 files, 1.7 MB, without the book, the Lean project and your references
+- [x] `npm run release` makes `dist/`: about 57 files, 1.8 MB, without the book, the Lean project and your references
 - [ ] Put `dist/` on any host that serves files over https. A private or hard-to-guess address is enough: nobody else needs the app
 - [ ] Open the address on the phone, add it to the home screen, start it once from there
 - [ ] Switch on flight mode and play a scene
