@@ -126,8 +126,8 @@ Here Claude Code has to stop and ask, because it needs an account of yours.
 
 - [x] `npm run release` makes `dist/`: about 57 files, 1.8 MB, without the book, the Lean project and your references
 - [x] Put `dist/` on any host that serves files over https. A private or hard-to-guess address is enough: nobody else needs the app
-- [ ] Open the address on the phone, add it to the home screen, start it once from there
-- [ ] Switch on flight mode and play a scene
+- [x] Open the address on the phone, add it to the home screen, start it once from there
+- [x] Switch on flight mode and play a scene
 - [ ] Settings, “Save to a file”. If you’ve already played on the computer, load that file on the phone and your stars come along. Do it again now and then, because a phone sometimes clears what a browser remembers
 
 **Done when** you’ve played a scene in the train.

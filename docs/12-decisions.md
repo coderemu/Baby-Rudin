@@ -43,6 +43,7 @@ What was decided, why, and what was turned down. When you decide something that 
 | A picture that keeps its size is kept as an exact copy on whole pixels | Scaling big pictures anew in every frame took up to 65 ms. Now the slowest board takes about 14.5. A friend who breathes has one copy for each of the few sizes, and the country behind the pin, a tower of bricks and a shadow are one picture each | Smaller pictures, which would be blurred |
 | The speed test spreads its frames over five rounds | In one go a hiccup of the computer hit all frames of one board: the same picture took 3 ms or 20, and each run blamed another one. The limit and the middle value are the same as before | A higher limit |
 | The speed test draws the figure of every question | The app picks a question at random, so the slowest figure of all, the road with nothing but corners, was only met now and then. Its sum is now worked out once and remembered | Hoping to meet it |
+| The app is hosted on Vercel | Netlify’s free plan puts a badge over the yellow button while you’re online. Vercel doesn’t, and it takes new versions from `main` by itself | Netlify |
 | Short brackets don’t break across two lines | “[B, / C]” and “(t − / α)²” are hard to read on a phone. Up to 14 signs stay together, longer ones may break | No rule, or wider cards |
 
 ## The five signature boards

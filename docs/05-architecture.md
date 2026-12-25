@@ -130,6 +130,8 @@ A new field: add it to `blank()` and to `clean()`, and give it a default. No ver
 
 ## Without a connection
 
+The app is hosted on Vercel, which builds it from `main`: Framework Preset “Other”, Build Command `npm run release`, Output Directory `dist`. Without these two it would run `npm run build`, which only makes the files in `app/`.
+
 The Lean statements stay out of `dist/`, and the button on the card goes with them. `npm run release -- --with-lean` takes them along, once the author has said yes.
 
 `npm run release` copies `app/` to `dist/` and writes the list of all files into `dist/sw.js`, with a version made from their content. The browser then keeps the whole app (1.7 MB). When a file changes, the version changes, and the player gets the new app the next time they open it. The service worker is only registered over https, so it can’t get in your way while you build.
