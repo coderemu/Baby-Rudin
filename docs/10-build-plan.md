@@ -39,7 +39,7 @@ If a step in this plan turns out to be wrong, change the plan, say why in `docs/
 
 ## M1 `spot`: the speed camera
 
-The full description is in `docs/07-boards.md`, part “Five boards still to build”. The same goes for M2 to M5.
+The full description is in `docs/07-boards.md`, part “Five boards for a finger”. The same goes for M2 to M5.
 
 - [x] The kind `spot`, listed in `KIND` (in `app/js/duels2.js`, drawn in `app/js/boards2.js`)
 - [x] The keys of its rounds in `tools/build-content.mjs`
@@ -82,12 +82,12 @@ The full description is in `docs/07-boards.md`, part “Five boards still to bui
 
 ## M5 `lamps`: exactly 1 everywhere
 
-- [ ] The kind `lamps`: four lamps, four umbrellas, one white line for the sum
-- [ ] First two lamps by hand, then the recipe, then a stretch where nobody shines
-- [ ] `### Duel lamps` in the scene `tent`; test: the sum is within 1e-9 of 1 on the whole stretch, every lamp is 0 outside its umbrella
-- [ ] Component page, table, pictures
+- [x] The kind `lamps`: four lamps, four umbrellas, one yellow line for the sum
+- [x] First two lamps by hand, then the recipe, then a stretch where nobody shines
+- [x] `### Duel lamps` in the scene `tent`; test: the sum is within 1e-9 of 1 on the whole stretch, every lamp is 0 outside its umbrella
+- [x] Component page, table, pictures
 
-**Done when** the white line lies exactly on 1 after the recipe, and you can see which lamp takes how much.
+**Done when** the yellow line lies exactly on 1 after the recipe, and you can see which lamp takes how much.
 
 ## M6 The Lean statement on the card
 

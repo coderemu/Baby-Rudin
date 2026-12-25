@@ -3,7 +3,7 @@
 A board is what the canvas shows. There are three sorts:
 
 1. **Figures** (`app/js/figs.js`): one line of text draws them. For questions, proofs, and as the base of most duels.
-2. **Duels** (`app/js/duels.js`, `duels2.js`): fourteen kinds of game that a script fills with numbers and rules.
+2. **Duels** (`app/js/duels.js`, `duels2.js`): fifteen kinds of game that a script fills with numbers and rules.
 3. **Hand-made boards** (`app/js/boards.js`, `boards0.js`, `boards1.js`): one scene each.
 
 All of them are drawn with the same few helpers from `boards.js`: `box` (a slab with a lip), `block` (a box seen from the corner, for towers), `line` (heavy widths are made thinner there), `dot` (a marble, or an open ring), `T` (text with maths marks and a label behind it), `axis`, `road` (the Line, seen from the front), `hills` (the off-white ground with its faint isometric paper), `guy` (a friend). `TONE` holds the tones of all solids, `MEAN` the colours that mean something. `design/ui-kit.html`, part “Boards”, shows every figure.
@@ -76,6 +76,7 @@ Common keys: `lead:` what Any says first. With more than 60 letters it gets a bu
 | **fire** | A power series is a campfire. Drag Crab about, see where the walk of its sums settles, and draw the circle. | `round: c=1/2^n R=2 \| text` (`R=0`, `R=inf`), `edge=1`: find the one cold spot on the line; the walk at −1 is shown beside it | words; after the bar `root`, `first` or `ten` says what Any computes |
 | **dust** | Middle thirds are cut out for ever. Follow one number: left third, right third, or the gap. When it comes back to a place where it has been, it stays. | `at: 1/4 7/9` as fractions | words; after the bar `digits`, `end` or `power` |
 | **pin** | A map lies on its country. Ask where your pin lies on the map, and it jumps there. Find the place that stays. | `map: .45 30 -.35 .12`: how big, turned by how many degrees, moved to the right and up (the country is 2 wide). With size 1: “Any wins” | `c`, `n` |
+| **lamps** | Umbrellas over the road from 1 to 9, a lamp under each. First you turn one lamp by hand, then each lamp takes all it wants or its part of what’s left. The sum has to be 1 everywhere. | `round: hand=3,4,5,6,7 dim=1,.9,.6,.2,0`: five spots, and how bright Any’s lamp is there · `round: lamps=.3:1:3.2:4.4,…`: dark up to, full from, full to, dark from. With a hole between two umbrellas: “Any wins” | `p` what the lamp wants, `r` what’s left, `n` how many lamps |
 
 A rule is `* right rule | formula` or `- wrong rule | formula | why it breaks`. The engine checks the formula itself. If it disagrees with the script, the console warns and the tests fail.
 
@@ -90,9 +91,9 @@ When no move can win a round (an _x_ after your _n_, a twisted ring), the verdic
 5. Put it into a scene, play it at 390 × 750 and at 1280 × 760, and look at the pictures.
 6. One line in the table above, one example in `design/ui-kit.js`.
 
-## Five boards still to build
+## Five boards for a finger
 
-These are the first five steps of `docs/10-build-plan.md`. Each one turns a sentence of the book into something you do with a finger. All use existing helpers, tokens and the rhythm “rounds, then the rule”. Friends, umbrellas, lamps and the fire exist already as isometric drawings in `cast.js` and `props.js`; the measured part of each board stays flat.
+These are the first five steps of `docs/10-build-plan.md`, built in `duels2.js` and drawn in `boards2.js`. Each one turns a sentence of the book into something you do with a finger. This is the thinking behind them. The keys are in the table above, and where the build went another way than this plan, `docs/12-decisions.md` says why.
 
 ### `spot`: the speed camera (5.10, scene `flash`)
 

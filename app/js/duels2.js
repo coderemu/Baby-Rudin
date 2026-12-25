@@ -179,4 +179,52 @@
     Object.assign(step.probe, { rounds, phi, stays, inside }); return step;
   };
   ruleFn.pin = ['c', 'n'];
+
+  /* ---------- lamps: lights under umbrellas that have to add up to exactly 1 on the road from 1 to 9 ---------- */
+  // how bright a lamp wants to be, and what each one takes, is in boards2.js, because the drawing needs it too
+  const KA = 1, KB = 9, { wants, shares, bend } = B.light;
+  const ROAD = [...Array(801)].map((_, i) => KA + (KB - KA) * i / 800);
+  function range(sum) { let lo = [Infinity], hi = [-Infinity]; for (const x of ROAD) { const v = sum(x); if (v < lo[0] - 1e-12) lo = [v, x]; if (v > hi[0] + 1e-12) hi = [v, x]; } return { lo, hi }; }
+  KIND.lamps = sp => {
+    const list = s => s.split(',').map(val), rounds = sp.rounds.map(r => (r.hand ? { t: r.t, hand: list(r.hand), dim: list(r.dim) } : { t: r.t, lamps: r.lamps.split(',').map(s => s.split(':').map(val)) })); for (const r of rounds) r.hole = !!r.lamps && ROAD.some(x => r.lamps.every(L => wants(L, x) === 0));
+    const one = v => nice(+v.toFixed(2)), sumOf = S => (S.r.hand ? x => bend(S.r.hand, S.r.dim, x) + bend(S.r.hand, S.me, x) : x => shares(S.r, S.lit, x, S.rule).reduce((a, b) => a + b, 0));
+    const next = S => { if (!S.r.lamps) return; for (let k = 0; k < S.r.lamps.length; k++) if (!S.lit.some(o => o.i === (S.sel + k) % S.r.lamps.length)) { S.sel = (S.sel + k) % S.r.lamps.length; return; } S.sel = -1; };
+    const light = (S, how) => { if (S.sel < 0) return; S.lit.push({ i: S.sel, how }); g.U.set('grow', 0); g.to('grow', 1, 420); next(S); g.render(true); g.kick(); };
+    const open = (S, r) => { Object.assign(S, { r, lit: [], me: [.5, .5, .5, .5, .5], sel: r.hand ? 2 : 0, rule: null, spot: null, K: [KA, KB] }); U.set('grow', 1); }, done = S => S.r.hand || S.sel < 0;
+    const step = make(sp, {
+      board: 'lamps', fig: '', rounds, go: S => (done(S) ? 'Exactly 1' : null), grab: true, deal: open,
+      point(S, type, x, y) {
+        const F = S.fr; if (!F) return false; const v = F.iX(x); if (S.r.hand) { const H = S.r.hand; if (type === 'down') S.sel = H.reduce((b, h, i) => (Math.abs(h - v) < Math.abs(H[b] - v) ? i : b), 0); else S.me[S.sel] = snap(Math.max(0, Math.min(1, F.iY(y)))); g.tick(); return true; }
+        if (type === 'down') { const free = S.r.lamps.map((L, i) => [Math.abs((L[1] + L[2]) / 2 - v), i]).filter(q => !S.lit.some(o => o.i === q[1])).sort((a, b) => a[0] - b[0]); if (free.length) { S.sel = free[0][1]; g.render(); } } return false;
+      },
+      ctl(S) {
+        if (S.r.hand) { U.key = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], h = { ArrowUp: .05, ArrowDown: -.05 }[e.key]; if (!d && !h) return false; e.preventDefault(); if (d) S.sel = Math.max(0, Math.min(4, S.sel + d)); else S.me[S.sel] = snap(Math.max(0, Math.min(1, S.me[S.sel] + h))); g.tick(); return true; };
+          return [U.step('Spot', () => S.sel + 1, v => { S.sel = v - 1; }, 1, 5), U.rng({ label: 'How bright your lamp is there', get: () => S.me[S.sel], set: v => { S.me[S.sel] = snap(v); }, min: 0, max: 1, step: .05, fmt: one })]; }
+        const again = S.lit.length ? U.btn('Put them all out', () => { S.lit = []; S.sel = 0; g.render(true); g.kick(); }, { cls: 'pick wide' }) : null; if (S.sel < 0) return [again];
+        U.key = e => { const d = { ArrowLeft: S.r.lamps.length - 1, ArrowRight: 1 }[e.key]; if (!d) return false; e.preventDefault(); const n = S.r.lamps.length; let k = S.sel; do k = (k + d) % n; while (S.lit.some(o => o.i === k)); S.sel = k; g.render(true); return true; };
+        return [U.btn(`Lamp ${S.sel + 1} takes all it wants`, () => light(S, 'all'), { cls: 'pick wide' }), U.btn(`Lamp ${S.sel + 1} takes its part of what’s left`, () => light(S, 'left'), { cls: 'pick wide' })];
+      },
+      say: S => first(sp, S) + (S.r.t || (S.r.hand ? 'Lamp 1 is mine. Turn yours until they give exactly 1 together, everywhere.' : S.lit.length ? S.sel < 0 ? 'All of them are on. Is it exactly 1 everywhere?' : 'Who’s next, and how much does that lamp take?' : S.i > 1 ? 'Another road with four lamps. Light one after the other.' : 'Four lamps, each under its own umbrella. Light one after the other.')),
+      tell(S) { if (!S.r.hand && !S.lit.length) return '<p>The dashed line is what the lamp wants. Tap an umbrella to choose another lamp.</p>'; const { lo, hi } = range(sumOf(S)); return `<p>From 1 to 9 it’s between <b>${one(lo[0])}</b> and <b>${one(hi[0])}</b>.</p>`; },
+      hint: S => (S.r.hand ? 'Where my lamp gets darker, yours has to get brighter by the same amount.' : sp.hint || 'The first one can take all it wants. After that, too much light comes from two lamps that both want everything.'),
+      cards: (S, rule) => [mv('u', 'any', 'For any umbrellas', null), mv('l', 'some', 'there are some lamps', null), mv('g', 'goal', sp.goal || 'that add up to 1')],
+      verdict(S) {
+        const { lo, hi } = range(sumOf(S)); if (S.r.hole) { const x = ROAD.filter(v => S.r.lamps.every(L => wants(L, v) === 0)), m = x[x.length >> 1]; S.spot = m; return [false, sp.never || `At ${nice(+m.toFixed(1))} there’s no umbrella, so it’s dark. Where nobody shines, nobody can share.`, 'Any wins']; }
+        if (hi[0] <= 1.02 && lo[0] >= .98) return [true, S.r.hand ? 'Exactly 1 everywhere. While one gets darker, the other one gets brighter.' : S.lit.every((o, k) => !k || o.how === 'left') ? 'Exactly 1 everywhere, and every lamp is dark outside its umbrella. In any other order it works too, only the shares are different.' : 'Exactly 1 everywhere.'];
+        const up = hi[0] - 1 >= 1 - lo[0], [v, x] = up ? hi : lo; S.spot = x; return [false, `At ${nice(+x.toFixed(1))} it’s ${one(v)}. Too ${up ? 'bright' : 'dark'}.`];
+      },
+      retry(S) { S.spot = null; if (S.r.lamps) { S.lit = []; S.sel = 0; } },
+      toRule(S) { open(S, rounds[1]); S.lit = S.r.lamps.map((_, i) => ({ i, how: 'left' })); S.sel = -1; },
+      // a rule says how much a lamp takes at one spot: p is what it wants, r what the ones before have left, n how many lamps there are
+      test(rule) {
+        const r0 = G.Core.rng(4), full = R => R.lamps.map((_, i) => ({ i })); for (let k = 0; k < 1000; k++) {
+          let R = rounds[1]; if (k) { const n = 2 + Math.floor(5 * r0()), c = [KA, ...[...Array(n - 1)].map(() => KA + (KB - KA) * r0()).sort((a, b) => a - b), KB]; R = { lamps: [...Array(n)].map((_, i) => [c[i] - .1 - r0(), c[i], c[i + 1], c[i + 1] + .1 + r0()]) }; }
+          const L = full(R); if (k % 2) L.reverse(); let bad = null; for (let j = 0; j <= 80; j++) { const x = KA + (KB - KA) * j / 80, v = shares(R, L, x, rule.f).reduce((a, b) => a + b, 0); if (Math.abs(v - 1) > 1e-9 && (!bad || Math.abs(v - 1) > Math.abs(bad[0] - 1))) bad = [v, x]; }
+          if (bad) return { at: k + 1, why: `At ${nice(+bad[1].toFixed(1))} your lamps give ${one(bad[0])} together.`, show(S) { open(S, R); S.lit = L; S.sel = -1; S.rule = rule.f; S.spot = bad[1]; } };
+        } return null;
+      }
+    });
+    Object.assign(step.probe, { rounds, shares, wants, bend, range, KA, KB }); return step;
+  };
+  ruleFn.lamps = ['p', 'r', 'n'];
 })(typeof globalThis !== 'undefined' ? globalThis : this);

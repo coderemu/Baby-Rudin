@@ -101,4 +101,30 @@
   };
   // a pin: the tip is the place
   function needle(c, x, y) { c.fillStyle = 'rgba(74,63,99,.28)'; c.beginPath(); c.ellipse(x + 5, y + 1, 7, 2.6, -.2, 0, 7); c.fill(); line(c, x, y, x + 5, y - 22, INK, 2.6); dot(c, x + 6, y - 27, 9.5, A.yellow); }
+
+  /* ---------- lamps: umbrellas under the road, the light of each lamp above it, and the sum of all as one yellow line ---------- */
+  // S.r: { lamps } or { hand, dim }, S.lit: the lamps that are on, S.sel: the one that's next, S.spot: where it goes wrong; V.grow: a new light on its way up
+  // a lamp: dark up to l, fully on from bl to br, dark again from r on. That's what it wants to shine
+  const wants = ([l, bl, br, r], x) => (x <= l || x >= r ? 0 : x < bl ? (x - l) / (bl - l) : x > br ? (r - x) / (r - br) : 1), bend = (xs, ys, x) => { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[ys.length - 1]; };
+  // who shines how much at x, in the order in which the lamps were lit. how: 'all' (what it wants) or 'left' (its part of what's left), or a rule
+  function shares(R, lit, x, rule) { let left = 1; return lit.map(({ i, how }) => { const p = wants(R.lamps[i], x), v = rule ? rule(p, left, R.lamps.length) : how === 'left' ? p * left : p; left = Math.max(0, left - v); return v; }); }
+  const LIGHT = B.light = { wants, shares, bend };
+  const GLOW = [TONE.rose, TONE.sky, TONE.orange, TONE.lilac, TONE.mint, TONE.plum], LAMP = [-24, -112, 48, 124];
+  B.lamps = function (c, W, H, V, S) {
+    const D = LIGHT, low = H < 240, foot = low ? 54 : 66, fr = frame(0, 10, 0, 2.05, 14, 26, W - 28, H - foot - 26), { X, Y } = fr, y0 = Y(0), hand = S.r.hand, K = S.K || [1, 9], N = 200, grow = V.grow == null ? 1 : V.grow; S.fr = fr; hills(c, W, y0);
+    const at = i => 10 * i / N, area = (lo, hi, col) => { c.beginPath(); for (let i = 0; i <= N; i++) c.lineTo(X(at(i)), Y(hi(i))); for (let i = N; i >= 0; i--) c.lineTo(X(at(i)), Y(lo(i))); c.closePath(); c.fillStyle = col; c.fill(); }, curve = (f, col, w, dash) => { c.beginPath(); for (let i = 0; i <= N; i++) c.lineTo(X(at(i)), Y(f(i))); c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.setLineDash(dash || []); c.stroke(); c.setLineDash([]); };
+    let sum = new Float64Array(N + 1); const list = hand ? [0, 1] : S.lit.map(o => o.i);
+    if (hand) { const f = [i => D.bend(hand, S.r.dim, at(i)), i => D.bend(hand, S.me, at(i))]; f.forEach((q, k) => { c.globalAlpha = .62; area(() => 0, q, GLOW[k].glow); c.globalAlpha = 1; curve(q, GLOW[k].left, 2.2); for (let i = 0; i <= N; i++) sum[i] += q(i); }); }
+    else { const P = []; for (let i = 0; i <= N; i++) P.push(D.shares(S.r, S.lit, at(i), S.rule)); S.lit.forEach((o, k) => { const z = k === S.lit.length - 1 ? grow : 1, a = sum.slice(), b = sum.map((v, i) => v + P[i][k] * z); area(i => a[i], i => b[i], GLOW[o.i % 6].glow); sum = b; }); if (S.sel >= 0 && !S.shown) curve(i => D.wants(S.r.lamps[S.sel], at(i)), GLOW[S.sel % 6].left, 2.2, [5, 4]); }
+    line(c, X(K[0]), Y(1), X(K[1]), Y(1), INK, 2.4, [8, 6]);
+    if (hand || S.lit.length) { curve(i => sum[i], TONE.sun.right, 6); curve(i => sum[i], A.yellow, 3.6); }
+    axis(c, 0, y0, W, X(K[0]), X(K[1])); for (const q of K) T(c, String(q), X(q), y0 + 22, { size: 12.5, al: 'center', col: '#676380' });
+    // umbrellas: open pieces of the road, in two rows because neighbours overlap
+    const U = hand ? [[.3, hand[4]], [hand[0], 9.7]] : S.r.lamps.map(q => [q[0], q[3]]), uy = y0 + (low ? 36 : 42), h = low ? 13 : 16; U.forEach(([a, b], i) => { const l = Math.max(4, X(a)), r = Math.min(W - 4, X(b)), y = uy + (i % 2 ? 0 : h * .78) - h * .4, on = list.includes(i), sel = !hand && S.sel === i; box(c, l, y, r - l, h * .8, h * .4, on || sel || hand ? GLOW[i % 6].top : TONE.stone.glow, { lip: 3 }); if (sel) { rr(c, l, y, r - l, h * .8, h * .4); c.strokeStyle = INK; c.lineWidth = 1.6; c.stroke(); } T(c, String(i + 1), (l + r) / 2, y + h * .33, { size: h * .72, al: 'center' }); });
+    // the lamps themselves stand on the road; they're dark until it's their turn
+    const lk = Math.min(.42, (H - foot) / 520); U.forEach(([a, b], i) => { const on = list.includes(i) ? 1 : 0, x = hand ? X((Math.max(a, 1) + Math.min(b, 9)) / 2) + (i ? 18 : -18) : X((S.r.lamps[i][1] + S.r.lamps[i][2]) / 2); put(c, 'lamp-' + on, LAMP, () => G.Props.lamp(0, 0, 78, on), x, y0 + 6, lk); });
+    T(c, '1', X(0) + 1, Y(1) - 19, { size: 14, bg: INK });
+    if (hand) hand.forEach((x, i) => { const v = S.me[i]; line(c, X(x), y0, X(x), Y(v), TONE.sky.right, 1.4, [3, 4]); if (i === S.sel && !S.shown) { c.beginPath(); c.arc(X(x), Y(v), 15, 0, 7); c.fillStyle = TONE.sun.glow; c.fill(); } dot(c, X(x), Y(v), 9, A.yellow); });
+    if (S.spot != null && S.shown !== false) { const v = sum[Math.round(S.spot / 10 * N)]; line(c, X(S.spot), y0, X(S.spot), 22, INK, 2, [3, 4]); dot(c, X(S.spot), Y(v), 7, INK); }
+  };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

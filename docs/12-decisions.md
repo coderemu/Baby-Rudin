@@ -36,10 +36,11 @@ What was decided, why, and what was turned down. When you decide something that 
 | At the fire the walk has 400 steps, on a stretched road | After 40 steps nobody can tell 0.95 from 1.05. The road shows the first steps wide and the last ones close together | Forty steps |
 | On the edge you look for the cold spot yourself | The plan put Crab at 1 and at −1 without you. Now you take Crab once round the line, and then both walks are shown | Only watching |
 | In the dust you may go on after five turns, and Any also names 7/31 | With the plan’s five numbers every one that got past the first cut stayed, so “it stays” was always right. 7/31 lies close to 1/4 and falls at cut 7. You know that a number stays when it’s back at a place where it has been | Five turns, then one question |
+| The sum of the lamps is a yellow line on off-white | One document said yellow, the plan said white. A white line can’t be seen on our paper, and yellow is what’s yours. Any’s dashed 1 is ink | A night board |
 
 ## The five signature boards
 
-They were left for the build because each needs a new kind of control, and they’re worth the time of a whole session each. The scenes work without them: story, questions, proof.
+They were left for the build because each needs a new kind of control. They’re in now: `spot`, `fire`, `dust`, `pin` and `lamps`. Each one is checked twice, by the board and by a second calculation in `tests/maths.mjs`.
 
 ## What the reference pictures decided
 
