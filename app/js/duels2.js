@@ -195,7 +195,7 @@
       board: 'lamps', fig: '', rounds, go: S => (done(S) ? 'Exactly 1' : null), grab: true, deal: open,
       point(S, type, x, y) {
         const F = S.fr; if (!F) return false; const v = F.iX(x); if (S.r.hand) { const H = S.r.hand; if (type === 'down') S.sel = H.reduce((b, h, i) => (Math.abs(h - v) < Math.abs(H[b] - v) ? i : b), 0); else S.me[S.sel] = snap(Math.max(0, Math.min(1, F.iY(y)))); g.tick(); return true; }
-        if (type === 'down') { const free = S.r.lamps.map((L, i) => [Math.abs((L[1] + L[2]) / 2 - v), i]).filter(q => !S.lit.some(o => o.i === q[1])).sort((a, b) => a[0] - b[0]); if (free.length) { S.sel = free[0][1]; g.render(); } } return false;
+        if (type === 'down') { const free = S.r.lamps.map((L, i) => [Math.abs((L[1] + L[2]) / 2 - v), i]).filter(q => !S.lit.some(o => o.i === q[1])).sort((a, b) => a[0] - b[0]); if (free.length) { S.sel = free[0][1]; g.render(true); } } return false;
       },
       ctl(S) {
         if (S.r.hand) { U.key = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], h = { ArrowUp: .05, ArrowDown: -.05 }[e.key]; if (!d && !h) return false; e.preventDefault(); if (d) S.sel = Math.max(0, Math.min(4, S.sel + d)); else S.me[S.sel] = snap(Math.max(0, Math.min(1, S.me[S.sel] + h))); g.tick(); return true; };
