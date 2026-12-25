@@ -65,6 +65,14 @@ const attack = type => { const { d, step } = board(type); for (const R of d.rule
   // on the line of Σzⁿ/n: runs off only at 1. Everywhere else it goes to −log(1 − z)
   const e = P.rounds.find(r => r.edge); let off = 0; for (let a = 5; a < 360; a += 5) { const t = a * Math.PI / 180, s = P.walkAt(e.c, e.from, Math.cos(t), Math.sin(t)), want = Math.hypot(Math.log(2 * Math.sin(t / 2)), (Math.PI - t) / 2); if (Math.abs(s[s.length - 1] - want) > .04) off++; } is('3.44: on the line every spot but 1 settles, at −log(1 − z)', !off, off); const one = P.walkAt(e.c, e.from, 1, 0); is('3.28: at 1 it’s the harmonic series', Math.abs(one[one.length - 1] - (Math.log(400) + .5772156649 + 1 / 800)) < 1e-4); attack('fire'); }
 
+// 2.44: every fraction with a denominator up to 81. The board zooms in; here the digits in base 3 come from long division with whole numbers
+{ const { d, step } = board('dust'), P = step.probe; let bad = [], n = 0, stay = 0;
+  const cut = (p, b) => { if (p === b) return 0; const seen = new Set(); let r = p; for (let k = 1; !seen.has(r); k++) { seen.add(r); const c = Math.trunc(3 * r / b); r = 3 * r - c * b; if (c === 1) return r === 0 ? 0 : k; } return 0; }; // the first 1 that can't be avoided
+  for (let b = 1; b <= 81; b++) for (let p = 0; p <= b; p++) { n++; const a = P.fate(q(p, b)), c = cut(p, b); if (a !== c || P.digits3(p, b) !== !c) bad.push([p, b, a, c]); if (!c) stay++; } is(`2.44: ${n} fractions, ${stay} of them stay`, !bad.length && stay > 60 && stay < n / 2, bad.slice(0, 5));
+  // ten zooms down, put together again, give the number we began with, exactly
+  is('2.44: ten zooms lose nothing', ['1/4', '3/10', '7/9', '1'].every(t => { const x = P.frac(t); let y = x, back = q(0), w = q(1); for (let k = 0; k < 10; k++) { const s = P.third(y); if (s === 'r') back = back.add(w.mul(q(2, 3))); y = P.into(y, s); w = w.div(q(3)); } return back.add(y.mul(w)).cmp(x) === 0; }));
+  is('2.44: which of Any’s numbers fall, and when', d.at.map(t => `${t}:${P.fate(P.frac(t))}`).join(' ') === '1/4:0 7/9:0 1/2:1 3/10:0 7/31:7 1:0', d.at.map(t => P.fate(P.frac(t)))); attack('dust'); }
+
 /* ---------- numbers named in the figures and texts ---------- */
 const near = (what, a, b, e = 1e-3) => is(what, Math.abs(a - b) < e, a); const H = n => { let t = 0; for (let k = 1; k <= n; k++) t += 1 / k; return t; };
 is('letter 4: after ten thousand terms not even at 10', H(10000) < 10, H(10000)); near('3.31: (1 + 1/n)ⁿ goes to e', (1 + 1e-7) ** 1e7, Math.E, 1e-6); near('8.20: Γ(1/2) is √π', (() => { let t = 0; const n = 4e5, h = 12 / n; for (let i = 0; i < n; i++) { const x = (i + .5) * h; t += 2 * Math.exp(-x * x) * h; } return t; })(), Math.sqrt(Math.PI), 1e-6); near('8.16: Σ1/n² is π²/6', (() => { let t = 0; for (let k = 1; k <= 2e5; k++) t += 1 / k / k; return t; })(), Math.PI ** 2 / 6, 1e-4);

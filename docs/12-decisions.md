@@ -35,6 +35,7 @@ What was decided, why, and what was turned down. When you decide something that 
 | The boards for a finger live in `duels2.js` and `boards2.js` | The plan said `duels.js`. That file has ten kinds already, and these five share a way of working (drag, watch, set) that the others don’t have | One long file |
 | At the fire the walk has 400 steps, on a stretched road | After 40 steps nobody can tell 0.95 from 1.05. The road shows the first steps wide and the last ones close together | Forty steps |
 | On the edge you look for the cold spot yourself | The plan put Crab at 1 and at −1 without you. Now you take Crab once round the line, and then both walks are shown | Only watching |
+| In the dust you may go on after five turns, and Any also names 7/31 | With the plan’s five numbers every one that got past the first cut stayed, so “it stays” was always right. 7/31 lies close to 1/4 and falls at cut 7. You know that a number stays when it’s back at a place where it has been | Five turns, then one question |
 
 ## The five signature boards
 

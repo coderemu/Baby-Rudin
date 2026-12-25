@@ -42,6 +42,7 @@ const DUEL = wr => {
   if (T === 'cover') { if (wr) { S.a = 0; S.q = 3; return go(false); } S.a = 1; S.q = 3; return go(true); }
   if (T === 'spot') { const { a, b, R } = S.r, put = x => { S.x = x; g.V.x = x; }; if (!R.all.length) return go(false); if (wr) { put((a + b) / 2 + (S.i === 1 ? .1 : 0)); return go(false); } put(R.all[0] + .01); return go(true); }
   if (T === 'fire') { const R = S.r.R, put = v => { S.rad = g.V.rad = v; }; if (S.r.edge) { if (!wr) S.w = 0; S.is = wr ? 'warm' : 'cold'; return go(!wr); } if (wr) { put(R === 1 && S.i ? .5 : 2.2); return go(false); } put(R === Infinity ? 2.55 : R); return go(true); }
+  if (T === 'dust') { const P = g.debug.st.probe, t = P.third(S.y); if (wr) { g.debug.st.steer(t === 'gap' ? 'l' : 'gap'); return false; } if (t === 'gap') { g.debug.st.steer(t); return true; } if (S.dig.length >= 5 && !S.r.out) return go(true); g.debug.st.steer(t); return null; }
   if (T === 'diag') { if (wr) { S.you = S.rows[0].slice(); return go(false); } S.you = S.rows.map((r, i) => (r[i] === '0' ? '1' : '0')); return go(true); }
   return null;
 };

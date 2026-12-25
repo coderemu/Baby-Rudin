@@ -97,4 +97,45 @@
     });
     Object.assign(step.probe, { rounds, walkAt, warmth }); return step;
   };
+
+  /* ---------- dust: middle thirds are cut out for ever; you follow one number down ---------- */
+  // exact fractions all the way: y is where the number lies in the piece you look at, from 0 to 1
+  const { Q, q } = G.Core, THIRD = q(1, 3), TWO3 = q(2, 3), frac = s => { const [n, d] = String(s).split('/'); return q(+n, +(d || 1)); }, say3 = y => (y.d === 1n ? String(y.n) : `${y.n}/${y.d}`);
+  const third = y => (y.cmp(THIRD) <= 0 ? 'l' : y.cmp(TWO3) >= 0 ? 'r' : 'gap'), into = (y, t) => (t === 'l' ? y.mul(q(3)) : y.sub(TWO3).mul(q(3)));
+  // follow y until it falls (the round in which that happens), or until it comes to a place where it has been before (0: it stays)
+  function fate(y) { const seen = new Set(); for (let n = 1; ; n++) { const t = third(y), k = say3(y); if (t === 'gap') return n; if (seen.has(k)) return 0; seen.add(k); y = into(y, t); } }
+  // the same question asked with digits: is there a way to write it in base 3 without a 1? A 1 at the very end can be written as 0222…
+  function digits3(p, d) { const seen = new Set(); let r = p; if (p === d) return true; for (;;) { if (seen.has(r)) return true; seen.add(r); r *= 3; const c = Math.floor(r / d); r -= c * d; if (c === 1) return r === 0; } }
+  KIND.dust = sp => {
+    const rounds = sp.at.map(t => ({ t, x: frac(t), out: fate(frac(t)) })), W3 = { l: 'the left third', r: 'the right third', gap: 'the gap' }, base3 = S => `0.${S.dig.join('')}`;
+    const see = (S, a, b, lift) => { for (const [k, v, to] of [['a', a, 0], ['b', b, 1], ['lift', lift, 0]]) { U.set(k, v); g.to(k, to, 700); } };
+    const open = (S, r) => Object.assign(S, { r, y: r.x, dig: [], been: [r.x], from: null, fell: false, stays: false, act: null });
+    const turn = (S, t) => { S.y = into(S.y, t); S.been.push(S.y); S.dig.push(t === 'l' ? 0 : 2); S.from = t; see(S, ...(t === 'l' ? [0, 3] : [-2, 1]), 1); };
+    const step = make(sp, {
+      board: 'dust', fig: '', rounds, go: S => (S.dig.length >= 5 ? 'It stays for ever' : null), grab: true,
+      deal(S, r) { open(S, r); see(S, 0, 1, 0); U.set('fall', 0); },
+      point(S, type, x) { if (type !== 'down' || !S.fr) return false; const v = S.fr.iX(x); if (v < 0 || v > 1) return false; step.steer(v < 1 / 3 ? 'l' : v > 2 / 3 ? 'r' : 'gap'); return false; },
+      ctl(S) { U.key = e => { const t = { ArrowLeft: 'l', ArrowRight: 'r', ArrowDown: 'gap' }[e.key]; if (!t) return false; e.preventDefault(); step.steer(t); return true; }; return [['l', 'Left third'], ['gap', 'It falls into the gap'], ['r', 'Right third']].map(([t, w]) => U.btn(w, () => step.steer(t), { cls: 'pick tri' })); },
+      say: S => (S.dig.length ? '' : first(sp, S)) + (S.dig.length ? `Next cut. ${S.dig.length >= 5 ? 'Tell me when you’re sure that it stays. Or go on.' : 'Where is it now?'}` : `I cut out the middle. Where’s ${S.r.t}?`),
+      tell: S => `<p>${S.dig.length ? `In this piece it lies at <b>${say3(S.y)}</b>. Before: ${S.been.slice(0, -1).map(say3).slice(-7).join(', ')}.` : `The gap begins after 1/3 and ends before 2/3.`}</p>`,
+      hint: () => sp.hint || 'Every piece looks like the whole road. Look at where it lies in the piece. Has it been there before?',
+      cards: (S, rule) => [mv('n', 'any', 'For any cut', rule ? null : S.dig.length + 1), mv('p', 'some', 'there is some piece', null), mv('g', 'goal', sp.goal || (rule ? `with ${it('x')} in it` : `with ${S.r.t} in it`))],
+      now: 0,
+      verdict(S) {
+        const t = third(S.y), a = S.act, n = S.dig.length + 1, at = say3(S.y); S.act = null;
+        if (!a) { if (S.r.out) return [false, `Not for ever. Go on, and it falls into a gap at cut ${S.r.out}.`]; S.stays = true; const back = S.been.findIndex(y => S.been.filter(z => z.cmp(y) === 0).length > 1); return [true, `${S.r.t} = ${base3(S)}…₃, and it’s back at ${say3(S.been[back < 0 ? 0 : back])}, where it was before. So it goes on like that for ever, and there’s never a 1.`]; }
+        if (a === t) { S.fell = true; g.to('fall', 1, 620); return [true, `${S.r.t} falls out at cut ${n}. In base 3 that’s ${base3(S)}1…, and the 1 is the gap.`]; }
+        if (at === '1/3' || at === '2/3') return [false, `It lies at ${at}, and that’s the end of a piece. Only the middle is cut out. Ends stay.`]; return [false, `It lies at ${at} of this piece. That’s in ${W3[t]}.`];
+      },
+      toRule(S) { open(S, rounds[0]); see(S, 0, 1, 0); U.set('fall', 0); },
+      // rules are words again; `how` they decide is computed for every fraction up to 1,000 of them
+      test(rule) {
+        const L = [[4, 9], [1, 4]]; for (let d = 1; L.length < 1000; d++) for (let p = 0; p <= d && L.length < 1000; p++) if (q(p, d).d === BigInt(d)) L.push([p, d]);
+        const pow3 = d => { while (d % 3 === 0) d /= 3; return d === 1; }, isEnd = y => { for (let k = 0; k < 40; k++) { if (y.n === 0n || y.cmp(q(1)) === 0) return true; const t = third(y); if (t === 'gap') return false; y = into(y, t); } return false; }, says = { digits: digits3, end: (p, d) => isEnd(q(p, d)), power: (p, d) => pow3(d) }[rule.f];
+        for (let k = 0; k < L.length; k++) { const [p, d] = L[k], x = q(p, d), out = fate(x), yes = says(p, d); if (yes !== !out) return { at: k + 3, why: out ? `${p}/${d} is no speck: it falls out at cut ${out}. Your rule keeps it.` : `${p}/${d} stays for ever. Your rule throws it out.`, show(S) { open(S, { t: `${p}/${d}`, x, out }); see(S, 0, 1, 0); S.fell = out === 1; U.set('fall', 0); if (S.fell) g.to('fall', 1, 620); } }; } return null;
+      }
+    });
+    step.steer = t => { const S = g.S; if (S.stage !== 'play' || S.shown || S.busy) return; if (t !== 'gap' && t === third(S.y)) { turn(S, t); g.render(true); g.kick(); } else { S.act = t; step.check(); } };
+    Object.assign(step.probe, { rounds, fate, digits3, third, into, frac }); return step;
+  };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -57,4 +57,23 @@
     let last = -99; s.forEach((v, n) => { if (v > top * 1.15 || X(n) - last < 9) return; last = X(n); dot(c, X(n), Y(v), 4.2, is === 'warm' ? MEAN.curve : col === INK || is === 'cold' ? INK : MEAN.mute); }); c.restore();
     if (name) T(c, name, x + w, y + 8, { size: 13, al: 'right', bg: '#fff' });
   }
+
+  /* ---------- dust: the piece you look at, six cuts deep. Each row is one cut more, and every piece is the whole road again ---------- */
+  // S.y: where the number lies in this piece (an exact fraction), S.dig: the digits so far, S.from: the third you came from; V.a, V.b: the view, V.lift: the rows on their way up, V.fall: the marble in the gap
+  B.dust = function (c, W, H, V, S) {
+    const va = V.a || 0, vb = V.b == null ? 1 : V.b, lift = V.lift || 0, m = 22, fr = frame(va, vb, 0, 1, m, 0, W - 2 * m, H), X = fr.X, top = 62, rh = (H - top - 14) / 6.6, Y = k => top + (k + lift) * rh, y = S.y.num(), bh = Math.min(26, rh * .6); S.fr = fr; hills(c, W, H);
+    // the parent and what's left of it, cut by cut
+    let P = [S.from === 'l' ? [0, 3] : S.from === 'r' ? [-2, 1] : [0, 1]]; const start = S.from ? -1 : 0;
+    c.save(); c.beginPath(); c.rect(0, top - 10, W, H - top + 10); c.clip();
+    for (let k = start; k <= 6; k++) {
+      c.globalAlpha = k < 0 ? Math.max(0, lift) : 1; for (const [a, b] of P) { const l = X(a), w = X(b) - l; if (l > W + 5 || l + w < -5) continue; if (w > 6) box(c, l, Y(k), w, bh, Math.min(6, w / 3), TONE.sand.top, { lip: Math.min(6, bh * .24), lc: TONE.sand.right }); else { c.fillStyle = TONE.sand.right; c.fillRect(l, Y(k), Math.max(1, w), bh); } }
+      P = P.flatMap(([a, b]) => { const w = (b - a) / 3; return [[a, a + w], [b - w, b]]; });
+    }
+    c.globalAlpha = 1; const gx = (X(1 / 3) + X(2 / 3)) / 2; if (!lift && !(y > .4 && y < .6)) T(c, 'gap', gx, Y(1) + bh / 2, { size: 13, w: 640, al: 'center', col: '#676380' });
+    const fall = S.fell ? V.fall || 0 : 0, px = X(y), py = Y(1) + bh / 2 + fall * (H - Y(1) + 20); line(c, px, Y(0) + bh, px, H, TONE.sun.right, 2, [5, 5]); if (S.stays) guy(c, 'mote', 'happy', px < W / 2 ? px + 34 : px - 34, Y(1) + bh, Math.min(58, rh * 1.6)); dot(c, px, py, 10, A.yellow); c.restore();
+    // the number at the top, one digit for every turn
+    const s = Math.min(26, (W - 120) / Math.max(7, S.dig.length + 1.6)), t = `${S.r.t} = 0.`, tw = T(c, t, 0, 0, { size: 19, dry: 1 }), x0 = Math.max(12, (W - tw - (S.dig.length + 1) * s) / 2); T(c, t, x0, 30, { size: 19 });
+    S.dig.forEach((d, i) => { box(c, x0 + tw + 4 + i * s, 16, s - 4, 29, 6, d ? TONE.sky.glow : '#ffffff', { lip: 4 }); T(c, String(d), x0 + tw + 2 + (i + .5) * s, 29, { size: Math.min(18, s * .72), al: 'center' }); });
+    const nx = x0 + tw + 4 + S.dig.length * s; if (S.fell) { box(c, nx, 16, s - 4, 29, 6, INK, { lip: 4 }); T(c, '1', nx + (s - 4) / 2, 29, { size: Math.min(18, s * .72), al: 'center', col: MILK }); } else if (S.stays) T(c, '…', nx, 30, { size: 19 }); else { rr(c, nx, 16, s - 4, 26, 6); c.setLineDash([3, 4]); c.strokeStyle = MEAN.mute; c.lineWidth = 1.4; c.stroke(); c.setLineDash([]); }
+  };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -62,11 +62,11 @@ The full description is in `docs/07-boards.md`, part “Five boards still to bui
 
 ## M3 `dust`: closer and closer
 
-- [ ] The kind `dust`: three choices, a view that zooms by three, the digits in base 3 growing at the top
-- [ ] `### Duel dust` in the scene `dust` with 1/4, 7/9, 1/2, 3/10 and 1
-- [ ] Exact fractions (`Core.Q`), no decimals: after ten zooms the picture is still right
-- [ ] Test: for every fraction _p_/_q_ with _q_ up to 81, the board and a second calculation (digits in base 3) agree on whether it survives
-- [ ] Component page, table, pictures
+- [x] The kind `dust`: three choices, a view that zooms by three, the digits in base 3 growing at the top
+- [x] `### Duel dust` in the scene `dust` with 1/4, 7/9, 1/2, 3/10, 7/31 and 1
+- [x] Exact fractions (`Core.Q`), no decimals: after ten zooms the picture is still right
+- [x] Test: for every fraction _p_/_q_ with _q_ up to 81, the board and a second calculation (digits in base 3) agree on whether it survives
+- [x] Component page, table, pictures
 
 **Done when** you’ve seen the same picture come back three times, and it’s clear why 1/4 survives although it’s no end of a piece.
 

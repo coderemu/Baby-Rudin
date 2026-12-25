@@ -32,7 +32,8 @@
           key: 'rule' + S.out.length, pop: 1, lab: 'The rule', cards: o.cards(S, true), now: 1, say: ['any', 'smug', spec.askrule || 'Enough numbers. Write down one rule that always works. Then I try a thousand moves.'], hint: spec.hint,
           tell: S.run ? `<p>Any is trying… ${comma(S.run)}</p>` : '', ctl: () => spec.rules.map((r, k) => S.out.includes(k) ? null : U.btn(r.t, () => step.rule(k), { cls: 'pick wide', off: !!S.busy }))
         };
-        return { key: 'r' + S.i + (S.again || ''), pop: 1, lab: `Round ${S.i + 1} of ${o.rounds.length}`, cards: o.cards(S), now: o.now == null ? 1 : o.now, say: ['any', S.i ? 'smug' : 'talk', o.say(S)], tell: o.tell ? o.tell(S) : '', hint: o.hint ? o.hint(S) : spec.hint, grab: o.grab, ctl: () => o.ctl(S), main: o.go === 0 ? null : [typeof o.go === 'function' ? o.go(S) : o.go || 'Put it down', () => step.check()] };
+        const go = typeof o.go === 'function' ? o.go(S) : o.go || 'Put it down'; // a board without this button right now says null
+        return { key: 'r' + S.i + (S.again || ''), pop: 1, lab: `Round ${S.i + 1} of ${o.rounds.length}`, cards: o.cards(S), now: o.now == null ? 1 : o.now, say: ['any', S.i ? 'smug' : 'talk', o.say(S)], tell: o.tell ? o.tell(S) : '', hint: o.hint ? o.hint(S) : spec.hint, grab: o.grab, ctl: () => o.ctl(S), main: go ? [go, () => step.check()] : null };
       },
       check() {
         const S = g.S; if (S.busy) return; S.shown = true; const [ok, why, word] = o.verdict(S); g.kick();
