@@ -138,4 +138,45 @@
     step.steer = t => { const S = g.S; if (S.stage !== 'play' || S.shown || S.busy) return; if (t !== 'gap' && t === third(S.y)) { turn(S, t); g.render(true); g.kick(); } else { S.act = t; step.check(); } };
     Object.assign(step.probe, { rounds, fate, digits3, third, into, frac }); return step;
   };
+
+  /* ---------- pin: a map lies on the country it shows; one place lies exactly on itself ---------- */
+  // the country is 100 km wide: x from −1 to 1, y from −2/3 to 2/3. m: { s, t, dx, dy } makes the map smaller, turns it (in degrees) and moves it
+  const TALL = 2 / 3, KM = 50, phi = (m, [x, y]) => { const a = m.t * Math.PI / 180, c = m.s * Math.cos(a), s = m.s * Math.sin(a); return [c * x - s * y + m.dx, s * x + c * y + m.dy]; }, off = (p, w) => Math.hypot(p[0] - w[0], p[1] - w[1]);
+  // φ(x) = x is two equations with two unknowns
+  function stays(m) { const a = m.t * Math.PI / 180, p = 1 - m.s * Math.cos(a), r = m.s * Math.sin(a), D = p * p + r * r; return D < 1e-12 ? null : [(p * m.dx - r * m.dy) / D, (r * m.dx + p * m.dy) / D]; }
+  KIND.pin = sp => {
+    const rounds = sp.maps.map(([s, t, dx, dy]) => { const m = { s, t, dx, dy }; return { m, fix: stays(m) }; }), inside = p => Math.abs(p[0]) <= 1 + 1e-9 && Math.abs(p[1]) <= TALL + 1e-9, START = [[.82, -.5], [-.85, .5], [-.7, -.3]], km = v => nice(+(v * KM).toPrecision(v * KM < 10 ? 2 : 3));
+    const put = (S, p) => { S.at = p; U.set('px', p[0]); U.set('py', p[1]); }, place = (S, p) => { put(S, [Math.max(-1, Math.min(1, p[0])), Math.max(-TALL, Math.min(TALL, p[1]))]); S.trail = []; S.edge = false; };
+    const jump = (S, ms = 420) => { const w = phi(S.r.m, S.at); if (!inside(w)) { S.edge = true; return; } S.trail.push(S.at); S.at = w; g.to('px', w[0], ms); g.to('py', w[1], ms); }, hops = S => [...S.trail, S.at].slice(1).map((p, i) => off(p, S.trail[i]));
+    const open = (S, r, p) => { S.r = r; S.nest = false; place(S, p); };
+    const step = make(sp, {
+      board: 'pin', fig: '', rounds, go: 'It stays here', grab: true,
+      deal(S, r) { open(S, r, START[S.i % 3]); },
+      point(S, type, x, y) { const F = S.fr; if (!F) return false; place(S, [F.iX(x), F.iY(y)]); g.tick(); return true; },
+      ctl(S) {
+        U.key = e => { const d = { ArrowLeft: [-.02, 0], ArrowRight: [.02, 0], ArrowUp: [0, .02], ArrowDown: [0, -.02] }[e.key]; if (!d) return false; e.preventDefault(); place(S, [S.at[0] + d[0], S.at[1] + d[1]]); g.tick(); return true; };
+        return [U.btn('Where does this spot lie on the map?', () => { jump(S); g.tick(); g.kick(); }, { cls: 'pick wide' })];
+      },
+      say: S => first(sp, S) + (S.r.t || (S.r.fix ? S.i ? 'Another map, not much smaller. Where does your pin stay?' : 'Stick your pin into the place that lies exactly on itself.' : 'This map is as big as the country. It only slipped a little. Where does your pin stay?')),
+      tell(S) { const h = hops(S), n = h.length; return `<p>${S.edge ? 'This spot lies outside on the map. The pin can’t go there.' : !n ? 'The country is 100 km wide. Drag the pin wherever you like.' : `Jump ${n} was <b>${km(h[n - 1])} km</b> long${n > 1 ? `, the one before ${km(h[n - 2])} km` : ''}.`}</p>`; },
+      hint: () => sp.hint || 'Press the button again and again, and watch how long the jumps are. Then start somewhere else.',
+      cards: (S, rule) => [mv('m', 'any', 'For any shrinking map', rule ? null : `× ${nice(S.r.m.s)}`), mv('x', 'some', `there is some place ${it('x')}`, null), mv('g', 'goal', sp.goal || `that lies on itself: ${it('φ')}(${it('x')}) = ${it('x')}`)],
+      verdict(S) {
+        const { m, fix } = S.r; if (!fix) return [false, sp.never || `Every place lies ${km(Math.hypot(m.dx, m.dy))} km from itself on the map. Nothing stays. A map has to get smaller.`, 'Any wins'];
+        const d = off(S.at, fix); if (d <= .03) { S.nest = true; g.to('px', fix[0], 420); g.to('py', fix[1], 420); S.at = fix; return [true, 'This place lies exactly on itself. The map on the map shows it too, and so does the map on that one. From any other start you get here as well.']; }
+        const w = phi(m, S.at); S.ring = w; return [false, `On the map this spot lies ${km(off(S.at, w))} km away, at the ring. So it doesn’t stay.`];
+      },
+      retry(S) { S.ring = null; },
+      toRule(S) { open(S, rounds[0], rounds[0].fix); S.nest = true; },
+      // after n jumps you're cⁿ/|1 − c·turn| first jumps away from the pin. A map without a turn is the worst case
+      test(rule) {
+        const r0 = G.Core.rng(3); for (let k = 0; k < 1000; k++) {
+          const c = [.5, .9][k] || +(.1 + .85 * r0()).toFixed(3), n = k < 2 ? 1 : 1 + Math.floor(40 * r0()), t = k % 3 ? 0 : k < 3 ? 0 : 360 * r0(), a = t * Math.PI / 180, real = c ** n / Math.hypot(1 - c * Math.cos(a), c * Math.sin(a)), says = rule.f(c, n);
+          if (real > says * (1 + 1e-9)) return { at: k + 1, why: `My map shrinks everything to ${nice(c)} of its size. After ${n} jump${n > 1 ? 's' : ''} you’re still ${nice(+real.toPrecision(3))} times the first jump away. Your rule says at most ${nice(+says.toPrecision(3))}.`, show(S) { const m = { s: c, t, dx: .9 * (1 - c), dy: 0 }; open(S, { m, fix: stays(m) }, [-.9, -.2]); for (let i = 0; i < Math.min(n, 12); i++) jump(S, 0); } };
+        } return null;
+      }
+    });
+    Object.assign(step.probe, { rounds, phi, stays, inside }); return step;
+  };
+  ruleFn.pin = ['c', 'n'];
 })(typeof globalThis !== 'undefined' ? globalThis : this);

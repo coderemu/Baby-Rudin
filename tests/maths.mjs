@@ -73,6 +73,14 @@ const attack = type => { const { d, step } = board(type); for (const R of d.rule
   is('2.44: ten zooms lose nothing', ['1/4', '3/10', '7/9', '1'].every(t => { const x = P.frac(t); let y = x, back = q(0), w = q(1); for (let k = 0; k < 10; k++) { const s = P.third(y); if (s === 'r') back = back.add(w.mul(q(2, 3))); y = P.into(y, s); w = w.div(q(3)); } return back.add(y.mul(w)).cmp(x) === 0; }));
   is('2.44: which of Any’s numbers fall, and when', d.at.map(t => `${t}:${P.fate(P.frac(t))}`).join(' ') === '1/4:0 7/9:0 1/2:1 3/10:0 7/31:7 1:0', d.at.map(t => P.fate(P.frac(t)))); attack('dust'); }
 
+// 9.23: the place that stays, once by solving the equations here with Cramer's rule, once by jumping 200 times from four corners
+{ const { d, step } = board('pin'), { rounds, phi, inside } = step.probe, C = [[1, 2 / 3], [-1, 2 / 3], [1, -2 / 3], [-1, -2 / 3]]; d.maps.forEach(([s, t, e, f], i) => {
+    const { m, fix } = rounds[i], a = Math.PI * t / 180, A = [[s * Math.cos(a) - 1, -s * Math.sin(a)], [s * Math.sin(a), s * Math.cos(a) - 1]], D = A[0][0] * A[1][1] - A[0][1] * A[1][0]; if (s >= 1) { is('9.23: a map as big as the country has no such place', fix === null && Math.abs(D) < 1e-12 && Math.hypot(e, f) > .05); return; }
+    const x = [(-e * A[1][1] + f * A[0][1]) / D, (-f * A[0][0] + e * A[1][0]) / D]; is(`9.23: map ${i + 1}, solved`, Math.hypot(x[0] - fix[0], x[1] - fix[1]) < 1e-12, [x, fix]); is(`9.23: map ${i + 1} lies inside the country`, C.every(p => inside(phi(m, p))));
+    is(`9.23: map ${i + 1}, 200 jumps from every corner`, C.every(p => { for (let k = 0; k < 200; k++) p = phi(m, p); return Math.hypot(p[0] - fix[0], p[1] - fix[1]) < 1e-12; })); }); attack('pin');
+  // a map without a turn comes as close to the bound as it can: exactly
+  is('9.23: the bound cⁿ/(1 − c) is reached', [.3, .8].every(c => { const p = [1, 0]; let y = p[0]; for (let k = 0; k < 6; k++) y *= c; return Math.abs(y / (1 - c) - c ** 6 / (1 - c)) < 1e-12; })); }
+
 /* ---------- numbers named in the figures and texts ---------- */
 const near = (what, a, b, e = 1e-3) => is(what, Math.abs(a - b) < e, a); const H = n => { let t = 0; for (let k = 1; k <= n; k++) t += 1 / k; return t; };
 is('letter 4: after ten thousand terms not even at 10', H(10000) < 10, H(10000)); near('3.31: (1 + 1/n)ⁿ goes to e', (1 + 1e-7) ** 1e7, Math.E, 1e-6); near('8.20: Γ(1/2) is √π', (() => { let t = 0; const n = 4e5, h = 12 / n; for (let i = 0; i < n; i++) { const x = (i + .5) * h; t += 2 * Math.exp(-x * x) * h; } return t; })(), Math.sqrt(Math.PI), 1e-6); near('8.16: Σ1/n² is π²/6', (() => { let t = 0; for (let k = 1; k <= 2e5; k++) t += 1 / k / k; return t; })(), Math.PI ** 2 / 6, 1e-4);

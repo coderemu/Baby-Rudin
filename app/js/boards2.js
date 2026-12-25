@@ -76,4 +76,29 @@
     S.dig.forEach((d, i) => { box(c, x0 + tw + 4 + i * s, 16, s - 4, 29, 6, d ? TONE.sky.glow : '#ffffff', { lip: 4 }); T(c, String(d), x0 + tw + 2 + (i + .5) * s, 29, { size: Math.min(18, s * .72), al: 'center' }); });
     const nx = x0 + tw + 4 + S.dig.length * s; if (S.fell) { box(c, nx, 16, s - 4, 29, 6, INK, { lip: 4 }); T(c, '1', nx + (s - 4) / 2, 29, { size: Math.min(18, s * .72), al: 'center', col: MILK }); } else if (S.stays) T(c, '…', nx, 30, { size: 19 }); else { rr(c, nx, 16, s - 4, 26, 6); c.setLineDash([3, 4]); c.strokeStyle = MEAN.mute; c.lineWidth = 1.4; c.stroke(); c.setLineDash([]); }
   };
+
+  /* ---------- pin: a country from above, and its map lying on it ---------- */
+  // everything is drawn in the coordinates of the country (y goes up), so the map is the same drawing once more, smaller and paler
+  const LAND = [TONE.grass.top, TONE.sea.top, TONE.sand.left, TONE.leaf.left, TONE.coral.top, TONE.stone.left, TONE.sun.top, TONE.lilac.top];
+  function land(c, u, paper) {
+    const P = paper ? LAND.map(k => mix(k, '#ffffff', .42)) : LAND, shape = (pts, col) => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fillStyle = col; c.fill(); }, blob = (x, y, a, b, col) => { c.beginPath(); c.ellipse(x, y, a, b, 0, 0, 7); c.fillStyle = col; c.fill(); };
+    if (paper) { c.fillStyle = 'rgba(74,63,99,.26)'; c.beginPath(); c.rect(-1.02, -.75, 2.08, 1.42); c.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.rect(-1.045, -.712, 2.09, 1.424); c.fill(); }
+    c.save(); c.beginPath(); c.rect(-1, -2 / 3, 2, 4 / 3); c.clip(); c.fillStyle = P[0]; c.fillRect(-1, -.67, 2, 1.34);
+    c.lineCap = c.lineJoin = 'round'; c.strokeStyle = P[1]; c.lineWidth = .06; c.beginPath(); c.moveTo(-.52, .28); c.bezierCurveTo(-.2, .1, -.42, -.2, -.1, -.3); c.bezierCurveTo(.1, -.36, .12, -.5, .2, -.7); c.stroke(); blob(-.58, .33, .27, .19, P[1]); blob(-.42, .24, .17, .13, P[1]);
+    c.strokeStyle = P[2]; c.lineWidth = .05; c.beginPath(); c.moveTo(-1.05, -.34); c.bezierCurveTo(-.5, -.1, .1, -.12, .42, .1); c.bezierCurveTo(.66, .26, .8, .2, 1.05, .34); c.stroke();
+    for (const [x, y] of [[.12, .46], [.25, .5], [.2, .36], [.35, .42], [.06, .34], [.47, .5]]) blob(x, y, .075, .075, P[3]); shape([[.5, -.52], [.68, -.12], [.86, -.52]], P[5]); shape([[.627, -.238], [.68, -.12], [.733, -.238], [.69, -.26], [.66, -.225]], '#ffffff');
+    for (const [x, y, k] of [[-.72, -.46, 4], [-.55, -.5, 6], [-.62, -.33, 7], [.74, .02, 4]]) { c.fillStyle = P[k]; c.fillRect(x - .055, y - .05, .11, .1); }
+    c.restore();
+  }
+  B.pin = function (c, W, H, V, S) {
+    const u = Math.min((W - 30) / 2.1, (H - 26) / 1.45), cx = W / 2, cy = H / 2, m = S.r.m, a = m.t * Math.PI / 180, w = V.px == null ? S.at : [V.px, V.py], fr = frame(-1, 1, -2 / 3, 2 / 3, cx - u, cy - u * 2 / 3, 2 * u, u * 4 / 3), { X, Y } = fr; S.fr = fr; hills(c, W, H);
+    box(c, cx - u - 5, cy - u * 2 / 3 - 5, 2 * u + 10, u * 4 / 3 + 16, 10, TONE.grass.top, { lip: 8 }); c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip(); c.translate(cx, cy); c.scale(u, -u); land(c, u);
+    // the map, and once you've found the place, the map on the map, and so on
+    for (let k = 0, z = 1; k < (S.nest ? 12 : 1) && z * u > 6; k++) { c.transform(m.s * Math.cos(a), m.s * Math.sin(a), -m.s * Math.sin(a), m.s * Math.cos(a), m.dx, m.dy); z *= m.s; if (m.s >= 1) c.globalAlpha = .86; land(c, u, true); if (m.s >= 1) break; }
+    c.restore(); const T0 = S.trail, end = w; T0.forEach((p, i) => { const q = i < T0.length - 1 ? T0[i + 1] : end; line(c, X(p[0]), Y(p[1]), X(q[0]), Y(q[1]), INK, 3); }); T0.forEach((p, i) => { dot(c, X(p[0]), Y(p[1]), 5, INK); });
+    if (S.ring && S.shown) { line(c, X(w[0]), Y(w[1]), X(S.ring[0]), Y(S.ring[1]), INK, 2.4, [5, 5]); dot(c, X(S.ring[0]), Y(S.ring[1]), 9, '#ffffff', true); }
+    needle(c, X(w[0]), Y(w[1]));
+  };
+  // a pin: the tip is the place
+  function needle(c, x, y) { c.fillStyle = 'rgba(74,63,99,.28)'; c.beginPath(); c.ellipse(x + 5, y + 1, 7, 2.6, -.2, 0, 7); c.fill(); line(c, x, y, x + 5, y - 22, INK, 2.6); dot(c, x + 6, y - 27, 9.5, A.yellow); }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

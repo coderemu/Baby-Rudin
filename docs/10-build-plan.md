@@ -72,11 +72,11 @@ The full description is in `docs/07-boards.md`, part “Five boards still to bui
 
 ## M4 `pin`: the map on the ground
 
-- [ ] The kind `pin`: a country, a smaller copy on it, a pin that jumps
-- [ ] `### Duel pin` in the scene `xmarks`: three maps, the last one doesn’t shrink
-- [ ] The rule with _cⁿ_/(1 − _c_) and its two wrong neighbours, tried on 1,000 maps
-- [ ] Test: the point that stays is found once by solving the equations and once by jumping 200 times
-- [ ] Component page, table, pictures
+- [x] The kind `pin`: a country, a smaller copy on it, a pin that jumps
+- [x] `### Duel pin` in the scene `xmarks`: three maps, the last one doesn’t shrink
+- [x] The rule with _cⁿ_/(1 − _c_) and its two wrong neighbours, tried on 1,000 maps
+- [x] Test: the point that stays is found once by solving the equations and once by jumping 200 times
+- [x] Component page, table, pictures
 
 **Done when** the jumps get visibly shorter, and the pin ends up at the same place from any start.
 
