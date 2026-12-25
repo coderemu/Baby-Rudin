@@ -272,7 +272,7 @@
   B.fig = function (c, W, H, V, S, t) { const src = S.fig || (S.R && S.R.fig) || 'ask'; let F = S._f; if (!F || S._src !== src) { F = parse(src); S._f = F; S._src = src; } if (!DRAW[F.kind]) throw new Error('No such figure: ' + F.kind); DRAW[F.kind](c, W, H, V, S, F, t); };
   // the kinds a script may use, and the parts each one knows: the build tool checks every figure against this list
   B.fig.labels = labels; B.fig.KINDS = { plot: 'on y f hill fill slabs band win tube v h fam chord tan dot ring x at nox', seq: 's t n y band from h', line: 'view inf iv ball pts mark pt ptup', plane: 'view bare grid noaxes disc ell box poly curve seg arrow field pt txt', map: 'A B to la lb', table: 'row hi hirow diag path', tiles: 'row ring twist', cover: '', cantor: 'n pt', bars: 'f n sum h lab', ask: '' };
-  B.fig.parse = parse; B.fig.cuts = cuts; B.fig.range = range; B.arrow = arrow;
+  B.fig.parse = parse; B.fig.cuts = cuts; B.fig.range = range; B.fig.frame = frame; B.fig.trace = trace; B.arrow = arrow;
 
   /* ---------- walk: a proof is a row of stones across a gap ---------- */
   // S.n stones in all, V.at: where Emu stands (0 = this side, n + 1 = the far side), S.laid, S.crack: a stone that broke

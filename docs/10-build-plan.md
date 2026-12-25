@@ -41,12 +41,12 @@ If a step in this plan turns out to be wrong, change the plan, say why in `docs/
 
 The full description is in `docs/07-boards.md`, part “Five boards still to build”. The same goes for M2 to M5.
 
-- [ ] The kind `spot` in `app/js/duels.js`, listed in `KIND`
-- [ ] The keys of its rounds in `tools/build-content.mjs`
-- [ ] `### Duel spot` in the scene `flash`, between the story and the questions
-- [ ] One right and one wrong move in `DUEL` in `tests/play.mjs`; a second calculation in `tests/maths.mjs`: for every round, the spots found on a fine grid are the ones the board accepts, and |_x_| has none
-- [ ] An example on the component page, and the row in the table of kinds
-- [ ] Played with `node tests/play.mjs flash right 700 900 pics` and `node tests/play.mjs flash wrong 390 750 pics`
+- [x] The kind `spot`, listed in `KIND` (in `app/js/duels2.js`, drawn in `app/js/boards2.js`)
+- [x] The keys of its rounds in `tools/build-content.mjs`
+- [x] `### Duel spot` in the scene `flash`, between the story and the questions
+- [x] One right and one wrong move in `DUEL` in `tests/play.mjs`; a second calculation in `tests/maths.mjs`: for every round, the spots found on a fine grid are the ones the board accepts, and |_x_| has none
+- [x] An example on the component page, and the row in the table of kinds
+- [x] Played with `node tests/play.mjs flash right 700 900 pics` and `node tests/play.mjs flash wrong 390 750 pics`
 
 **Done when** you can drag the point with a finger, the two slopes stand side by side, and the last round ends with “Any wins”.
 

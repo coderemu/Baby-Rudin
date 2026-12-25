@@ -5,7 +5,8 @@
    A rule that survives is only "tested". The reason that follows (why) is the proof.
    Types: band (ε and N), win (ε and δ), unif (one n for every x), cuts (slabs under a hill), nb (room around a point),
    lin (a map of the plane), diag (a row that is not on the list), mix (the notes in a tune), turn (tiles whose inner
-   edges cancel), cover (endlessly many pieces, ε long together). walk is a proof, one stone per line.            */
+   edges cancel), cover (endlessly many pieces, ε long together). spot, fire, dust, pin and lamps are in duels2.js.
+   walk is a proof, one stone per line.                                                                            */
 (function (G) {
   'use strict';
   const g = G.Game, U = g.U, V = g.V, E = G.Expr, B = G.Boards, { nice, comma } = B, RM = B.still;
@@ -22,7 +23,7 @@
   // o: rounds (list), deal(S, move), ctl(S), tell(S), verdict(S) → [ok, why, word], cards(S), say(S), hint(S), test(rule) → null or a story of how it broke
   function make(spec, o) {
     const step = {
-      k: 'play', board: 'fig', chip: spec.chip || 'Duel', data: spec,
+      k: 'play', board: o.board || 'fig', chip: spec.chip || 'Duel', data: spec,
       start() { const S = g.S = { stage: spec.intro ? 'intro' : 'play', i: 0, out: [], fig: o.fig }; step.deal(S); },
       deal(S) { S.shown = false; for (const k of ['bad', 'pt', 'hit']) S[k] = null; o.deal(S, o.rounds[S.i]); g.kick(); },
       ui() {
@@ -31,7 +32,7 @@
           key: 'rule' + S.out.length, pop: 1, lab: 'The rule', cards: o.cards(S, true), now: 1, say: ['any', 'smug', spec.askrule || 'Enough numbers. Write down one rule that always works. Then I try a thousand moves.'], hint: spec.hint,
           tell: S.run ? `<p>Any is trying… ${comma(S.run)}</p>` : '', ctl: () => spec.rules.map((r, k) => S.out.includes(k) ? null : U.btn(r.t, () => step.rule(k), { cls: 'pick wide', off: !!S.busy }))
         };
-        return { key: 'r' + S.i + (S.again || ''), pop: 1, lab: `Round ${S.i + 1} of ${o.rounds.length}`, cards: o.cards(S), now: o.now == null ? 1 : o.now, say: ['any', S.i ? 'smug' : 'talk', o.say(S)], tell: o.tell ? o.tell(S) : '', hint: o.hint ? o.hint(S) : spec.hint, grab: o.grab, ctl: () => o.ctl(S), main: [o.go || 'Put it down', () => step.check()] };
+        return { key: 'r' + S.i + (S.again || ''), pop: 1, lab: `Round ${S.i + 1} of ${o.rounds.length}`, cards: o.cards(S), now: o.now == null ? 1 : o.now, say: ['any', S.i ? 'smug' : 'talk', o.say(S)], tell: o.tell ? o.tell(S) : '', hint: o.hint ? o.hint(S) : spec.hint, grab: o.grab, ctl: () => o.ctl(S), main: o.go === 0 ? null : [typeof o.go === 'function' ? o.go(S) : o.go || 'Put it down', () => step.check()] };
       },
       check() {
         const S = g.S; if (S.busy) return; S.shown = true; const [ok, why, word] = o.verdict(S); g.kick();
@@ -44,7 +45,7 @@
       },
       point: o.point && ((type, x, y) => (g.S.stage === 'play' && !g.S.busy ? o.point(g.S, type, x, y) : false))
     };
-    return step;
+    step.probe = { test: o.test }; return step;
   }
   const mv = (id, who, t, v) => ({ id, who, t, v });
 
@@ -287,5 +288,5 @@
     let n = 0; const steps = d.steps.map(s => (s.k === 'quiz' ? { ...quiz(s.pool.map(q => (typeof q === 'string' ? named(q) : { ...q, id: `${d.id}#${n++}` })), s), chip: s.chip } : s.k === 'duel' ? { ...duel(s), chip: s.chip || 'Duel' } : s.k === 'walk' ? { ...walk(s), chip: s.chip || 'Proof' } : { ...s }));
     return { ...d, steps, fromData: true };
   }
-  G.Duels = { duel, walk, quiz, question, scene, all, KIND };
+  G.Duels = { duel, walk, quiz, question, scene, all, KIND, ruleFn, make, mv, val, it, whole, tries }; // duels2.js adds five more kinds
 })(typeof globalThis !== 'undefined' ? globalThis : this);

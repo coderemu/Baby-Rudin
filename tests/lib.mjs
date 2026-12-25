@@ -11,3 +11,10 @@ export function suite(name) {
 // load('js/core.js', 'data/scenes.js'): the scripts hang their parts on globalThis, as in the browser
 export function load(...files) { globalThis.window = globalThis; for (const f of files) vm.runInThisContext(text('app', f), { filename: f }); return globalThis; }
 export const plain = s => String(s).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+// games(): the duels without a page. The board is a canvas that draws nothing, and Game is only what duels.js touches
+export function games() {
+  const pen = () => new Proxy({ measureText: t => ({ width: t.length * 8 }) }, { get: (q, k) => (k in q ? q[k] : /Gradient$/.test(String(k)) ? () => ({ addColorStop() {} }) : k === 'createPattern' ? () => ({ setTransform() {} }) : () => {}), set: (q, k, v) => { q[k] = v; return true; } });
+  globalThis.document = { createElement: () => ({ style: {}, getContext: pen }) }; globalThis.DOMMatrix = class { scale() { return this; } };
+  const V = {}, no = () => {}; globalThis.Game = { S: {}, v: V, u: { set: (k, v) => { V[k] = v; }, rng: no, step: no, seg: no, btn: no, tiles: no }, to: (k, v) => { V[k] = v; }, small: t => t, later: no, kick: no, render: no, tick: no, next: no, round: no };
+  return load('js/tokens.js', 'js/icons.js', 'js/core.js', 'js/expr.js', 'js/signs.js', 'js/iso.js', 'js/cast.js', 'js/cast2.js', 'js/props.js', 'js/places.js', 'js/art.js', 'js/boards.js', 'js/boards0.js', 'js/boards1.js', 'js/figs.js', 'js/boards2.js', 'js/duels.js', 'js/duels2.js', 'data/scenes.js');
+}

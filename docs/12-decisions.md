@@ -32,6 +32,7 @@ What was decided, why, and what was turned down. When you decide something that 
 | Exercises are ticked by you | An app that claims to check proofs would be wrong too often | Multiple choice for exercises |
 | Tests run side by side | `npm test` took eleven minutes, most of it waiting for one browser. Three at a time do the same checks sooner. `JOBS=1 npm test` is the old way | Fewer scenes or sizes |
 | `.gitignore` says `/reference/` | Without the slash it also hid `design/reference/README.md`, which other documents point to. The book and the Lean project stay out as before | |
+| The boards for a finger live in `duels2.js` and `boards2.js` | The plan said `duels.js`. That file has ten kinds already, and these five share a way of working (drag, watch, set) that the others don’t have | One long file |
 
 ## The five signature boards
 

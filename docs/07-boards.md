@@ -3,7 +3,7 @@
 A board is what the canvas shows. There are three sorts:
 
 1. **Figures** (`app/js/figs.js`): one line of text draws them. For questions, proofs, and as the base of most duels.
-2. **Duels** (`app/js/duels.js`): ten kinds of game that a script fills with numbers and rules.
+2. **Duels** (`app/js/duels.js`, `duels2.js`): eleven kinds of game that a script fills with numbers and rules.
 3. **Hand-made boards** (`app/js/boards.js`, `boards0.js`, `boards1.js`): one scene each.
 
 All of them are drawn with the same few helpers from `boards.js`: `box` (a slab with a lip), `block` (a box seen from the corner, for towers), `line` (heavy widths are made thinner there), `dot` (a marble, or an open ring), `T` (text with maths marks and a label behind it), `axis`, `road` (the Line, seen from the front), `hills` (the off-white ground with its faint isometric paper), `guy` (a friend). `TONE` holds the tones of all solids, `MEAN` the colours that mean something. `design/ui-kit.html`, part “Boards”, shows every figure.
@@ -72,6 +72,7 @@ Common keys: `lead:` what Any says first. With more than 60 letters it gets a bu
 | **mix** | Find the volumes of the notes. | `want: 2 0 -1 \| text`, `notes` | words only |
 | **turn** | Turn tiles so that every inner edge cancels. | `lay: row 4 \| text`, `ring`, `twist` | words only |
 | **cover** | Endlessly many pieces, at most _ε_ together. | `eps` | `e`, `n` |
+| **spot** | Any puts up two cameras, you slide a marble until your slope is the average slope. | `f`, `on`, `round: a=0 b=2`, and with `f=abs(x)` another hill for one round · `never` | `a`, `b` (a rule without a formula is the one with the tilted picture) |
 
 A rule is `* right rule | formula` or `- wrong rule | formula | why it breaks`. The engine checks the formula itself. If it disagrees with the script, the console warns and the tests fail.
 
@@ -79,7 +80,7 @@ When no move can win a round (an _x_ after your _n_, a twisted ring), the verdic
 
 ### Adding a kind of duel
 
-1. A function in `duels.js` that returns `make(spec, { fig, rounds, deal, ctl, say, hint, cards, verdict, test, … })`. Copy `nb`, the shortest one. `verdict(S)` returns `[won, reason]` or `[false, reason, 'Any wins']`. `test(rule)` returns `null` or `{ at, why, show(S) }`.
+1. A function in `duels.js` (or `duels2.js`, for boards you play with a finger) that returns `make(spec, { fig, rounds, deal, ctl, say, hint, cards, verdict, test, … })`. Copy `nb`, the shortest one. `verdict(S)` returns `[won, reason]` or `[false, reason, 'Any wins']`. `test(rule)` returns `null` or `{ at, why, show(S) }`.
 2. Add it to `KIND`, and to `ruleFn` if its rules are formulas.
 3. Keys that hold lists go into the build tool (`['eps', 'on', …]`).
 4. Teach `tests/play.mjs` one right and one wrong move (function `DUEL`), and `tests/maths.mjs` a second, independent check of its rules (object `CHECK`).

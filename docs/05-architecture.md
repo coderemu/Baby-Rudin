@@ -49,10 +49,12 @@ All files are plain scripts that hang one name on `window`. They load in the ord
 | `js/pictures.js` | `Pict` | The chapter islands, the name, glyphs, things for tiles, a day with rain or sun |
 | `js/boards.js`, `js/boards0.js`, `js/boards1.js` | `Boards` | Drawing helpers, the island of a story, the hand-made boards |
 | `js/figs.js` | `Boards.fig` | Draws any figure from one line of text |
+| `js/boards2.js` | `Boards.spot`, … | The boards you play with a finger |
 | `js/book.js`, `data/items.js` | `Book`, `Items` | The numbers of the book, and the texts of the cards |
 | `js/story.js` | `Story` | Chapter names and questions, the scenes of Chapter 0 |
 | `js/app.js` | `Game` | The engine |
 | `js/duels.js` | `Duels` | Duels, proofs and questions made from scripts |
+| `js/duels2.js` | adds to `Duels` | The games on those boards |
 | `js/home.js` | adds to `Game` | Map, chapters, notebook, cards, settings, tab bar |
 | `js/exercises.js`, `js/letters.js` | `Game.ex`, `Game.post` | Exercises, letters |
 | `js/levels.js` | adds scenes | The hand-made scenes of Chapters 1 to 4, and the chapter openings |

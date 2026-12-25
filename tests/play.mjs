@@ -40,6 +40,7 @@ const DUEL = wr => {
   if (T === 'mix') { if (wr) { S.c = S.r.c.map((v, i) => v + (i ? 0 : 1)); return go(false); } S.c = S.r.c.slice(); return go(true); }
   if (T === 'turn') { const f = S.r.form; if (f === 'twist') return go(false); if (wr) { S.turns = S.turns.map((_, i) => (i % 2 ? 1 : -1)); return go(false); } S.turns = S.turns.map(() => -1); return go(true); }
   if (T === 'cover') { if (wr) { S.a = 0; S.q = 3; return go(false); } S.a = 1; S.q = 3; return go(true); }
+  if (T === 'spot') { const { a, b, R } = S.r, put = x => { S.x = x; g.V.x = x; }; if (!R.all.length) return go(false); if (wr) { put((a + b) / 2 + (S.i === 1 ? .1 : 0)); return go(false); } put(R.all[0] + .01); return go(true); }
   if (T === 'diag') { if (wr) { S.you = S.rows[0].slice(); return go(false); } S.you = S.rows.map((r, i) => (r[i] === '0' ? '1' : '0')); return go(true); }
   return null;
 };

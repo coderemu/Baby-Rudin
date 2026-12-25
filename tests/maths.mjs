@@ -1,7 +1,7 @@
 // maths.mjs: is the mathematics right? Every rule, every generated question and every attack is checked by a second,
 // independent calculation, and broken versions have to be caught. No browser needed.
-import { suite, load, plain } from './lib.mjs';
-const is = suite('maths'), { Core, Expr, SceneData } = load('js/core.js', 'js/expr.js', 'data/scenes.js'), { Q, q, rng } = Core, TWO = q(2), sq = p => p.mul(p), show = p => `${p.n}/${p.d}`, r = rng(9);
+import { suite, games, plain } from './lib.mjs';
+const is = suite('maths'), { Core, Expr, SceneData, Duels } = games(), { Q, q, rng } = Core, TWO = q(2), sq = p => p.mul(p), show = p => `${p.n}/${p.d}`, r = rng(9);
 const rnd = (lo, hi, e) => new Q(BigInt(Math.round((lo + (hi - lo) * r()) * 10 ** e)), 10n ** BigInt(e)), int = (a, b) => a + Math.floor(r() * (b - a + 1));
 
 /* ---------- exact fractions ---------- */
@@ -45,6 +45,18 @@ for (const s of SceneData) for (const d of s.steps) if (d.k === 'duel' && d.rule
 
 // every map can be made with the numbers −4 to 4, and every bent country has a way back or lies on one line
 for (const s of SceneData) for (const d of s.steps) if (d.k === 'duel' && d.type === 'lin') for (const w of d.want) { const ok = v => v.every(x => Number.isInteger(x) && Math.abs(x) <= 4); if (w.m) is(`${s.id}: the tile ${w.m} can be laid`, w.m.length === 4 && ok(w.m)); else if (w.back) { const [a, b, c, e] = w.back, D = a * e - b * c, V = [e, -b, -c, a].map(x => x / D); is(`${s.id}: ${w.back} ${D ? 'can be bent back' : 'lies on one line'}`, D === 0 || (ok(V) && V[0] * a + V[1] * c === 1 && V[0] * b + V[1] * e === 0 && V[2] * a + V[3] * c === 0 && V[2] * b + V[3] * e === 1)); } else is(`${s.id}: a tile of area ${w.det} exists`, Math.abs(w.det) <= 16); }
+
+/* ---------- the five boards for a finger (duels2.js): what a board accepts, against a second calculation ---------- */
+const board = type => { const s = SceneData.find(x => x.steps.some(d => d.k === 'duel' && d.type === type)), d = s && s.steps.find(x => x.type === type); return d && { d, step: Duels.KIND[type](d) }; };
+// every board has one right rule that Any can't break, and breaks the wrong ones with a reason
+const attack = type => { const { d, step } = board(type); for (const R of d.rules) { const broke = step.probe.test({ ...R, f: R.f && Duels.ruleFn[type] ? Expr.fn(R.f, Duels.ruleFn[type]) : null }); is(`${type}: “${plain(R.t)}” ${R.ok ? 'survives' : 'breaks'}`, !broke === !!R.ok, broke); if (!R.ok) is(`${type}: “${plain(R.t)}” breaks with a reason`, broke && broke.why && broke.at); } };
+// 5.10: slopes from a fine grid of small steps, not from the board's own search
+{ const { d, step } = board('spot'), { rounds, reach } = step.probe; let won = 0; d.rounds.forEach((q, i) => {
+    const f = Expr.fn(q.f || d.f), [a, b] = [val(q.a), val(q.b)], m = (f(b) - f(a)) / (b - a), N = 60000, h = (b - a) / N, k = j => (f(a + (j + 1) * h) - f(a + j * h)) / h, found = []; let top = 0;
+    for (let j = 1; j < N - 1; j++) { const p = k(j - 1) - m, n = k(j) - m; top = Math.max(top, Math.abs(k(j))); if (p * n <= 0 && Math.abs(n - p) < .01) { const s = a + j * h; if (s - a > 3 * h && b - s > 3 * h && !found.some(t => Math.abs(t - s) < 4 * h)) found.push(s); } }
+    const R = rounds[i].R; is(`5.10: from ${a} to ${b} the grid finds the ${R.all.length} spots of the board`, found.length === R.all.length && found.every((s, j) => Math.abs(s - R.all[j]) < 3 * h), found); if (found.length) won++; else is('5.10: only the road with a corner has no such spot', /abs/.test(q.f));
+    let bad = 0; for (let j = 0; j <= 400; j++) { const x = a + (b - a) * j / 400, t = (f(x + 1e-6) - f(x - 1e-6)) / 2e-6, near = Math.abs(t - m) < .05 * top, yes = reach(R, a, b, x) !== undefined; if (yes && !(near && x > a && x < b) || (near && !yes && found.some(s => Math.abs(s - x) < .02 * (b - a)))) bad++; } is(`5.10: from ${a} to ${b} the board accepts what’s close and nothing else`, !bad, bad); });
+  is('5.10: three roads can be won, one can’t', won === 3 && d.rounds.length === 4); is('5.10: on [−2, 1] the flat end isn’t counted', rounds[2].R.all.length === 1 && Math.abs(rounds[2].R.all[0] + 1) < 1e-6); attack('spot'); }
 
 /* ---------- numbers named in the figures and texts ---------- */
 const near = (what, a, b, e = 1e-3) => is(what, Math.abs(a - b) < e, a); const H = n => { let t = 0; for (let k = 1; k <= n; k++) t += 1 / k; return t; };
