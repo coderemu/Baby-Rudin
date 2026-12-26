@@ -239,7 +239,7 @@
       rr(c, L - 3, y1 - 21, k * e + 6, 42, 10); c.fillStyle = '#f2ede3'; c.fill();
       let x = L, i = 1; for (; i < 400 && x < W + 10; i++) { const h = len(i) * k; if (h < .35) break; const over = x + h > L + k * e + .5; rr(c, x, y1 - 17, Math.max(.6, h - 1), 34, Math.min(6, h / 2)); if (over) { c.fillStyle = INK; c.fill(); } else paint(c, col(i - 1)); x += h; }
       if (S.total === Infinity && x < W) { rr(c, x, y1 - 17, W - x + 10, 34, 4); c.fillStyle = INK; c.fill(); }
-      line(c, L + k * e, y1 - 32, L + k * e, y1 + 30, INK, 5); T(c, `_ε_ = ${B.nice(e)}`, L + k * e, y1 + 44, { size: 16, al: 'center', bg: '#fff', max: W - 4 }); if (S.total != null) T(c, S.total === Infinity ? 'all together: endless' : `all together: ${B.nice(S.total)}`, L, y1 - 40, { size: 15, bg: MILK, max: W - 8 });
+      line(c, L + k * e, y1 - 32, L + k * e, y1 + 30, INK, 5); T(c, `_ε_ = ${B.nice(e)}`, L + k * e, y1 + 44, { size: 16, al: 'center', bg: '#fff', max: W - 4 }); if (S.total != null) T(c, S.total === Infinity ? 'total length: +∞' : `total length: ${B.nice(S.total)}`, L, y1 - 40, { size: 15, bg: MILK, max: W - 8 });
     },
 
     /* ---------- cantor: take out the middle thirds ---------- */

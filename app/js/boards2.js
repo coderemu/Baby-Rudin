@@ -21,7 +21,7 @@
     if (S.shown && S.r.any && !S.all.length) { const gx = X(x) < W / 2 ? W - 46 : 46; guy(c, 'any', 'happy', gx, floor, Math.min(84, floor * .5)); L.rect(gx - 28, floor - Math.min(84, floor * .5), gx + 28, floor); }
     // the label stays close to the line if it can. The three points matter more than any line: it never lies on one of them
     for (const [q, z] of [[a, 10], [b, 10], [x, 13]]) L.rect(X(q) - z, Y(f(q)) - z, X(q) + z, Y(f(q)) + z);
-    const mid = [20, 32, 46, 62].flatMap(d => [.5, .3, .7, .15, .85].flatMap(q => { const t = a + (b - a) * q, y = Y(fa + S.m * (t - a)); return [[X(t), y - d, 'center'], [X(t), y + d, 'center']]; })); L.put('the average slope', mid, { size: 14, bg: INK, free: low ? 1 : 0 });
+    const mid = [20, 32, 46, 62].flatMap(d => [.5, .3, .7, .15, .85].flatMap(q => { const t = a + (b - a) * q, y = Y(fa + S.m * (t - a)); return [[X(t), y - d, 'center'], [X(t), y + d, 'center']]; })); L.put('the mean slope', mid, { size: 14, bg: INK, free: low ? 1 : 0 });
     gauge(c, W, H - gh + 14, S, k, low);
   };
   // the two slopes on one ruler: Any's marker below, yours above

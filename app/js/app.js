@@ -111,7 +111,7 @@
         g.round(ok, R.why(ok, ...args), () => { this.n++; if (st.fixed ? this.n >= st.fixed.length : score.won >= this.goal) return next(); if (!st.fixed && score.lost >= this.goal) { this.over = true; hop('any'); return render(); } this.ask(); render(); }, { btn: 'Continue' });
       },
       view() {
-        if (this.over) return { say: ['any', 'happy', `${this.goal === 3 ? 'Three' : 'Five'} points for me. This stretch stays closed.`], tell: '<p>You get new questions, and you keep everything you learned. Try again.</p>', key: 'over', pop: 1, main: ['Play again', () => { this.over = false; this.mount(); render(); }] };
+        if (this.over) return { say: ['any', 'happy', `${this.goal === 3 ? 'Three' : 'Five'} points for me. You did not pass this inspection.`], tell: '<p>Try again. You get new questions.</p>', key: 'over', pop: 1, main: ['Play again', () => { this.over = false; this.mount(); render(); }] };
         const R = this.R, wait = R.type === 'pick'; return { say: [R.who || st.who || 'any', R.mood || 'talk', R.ask], hint: R.hint, ctl: () => this.ctl(), key: 'q' + this.n, pop: 1, main: wait ? null : ['Check', () => this.check()], lab: st.fixed ? `Question ${this.n + 1} of ${st.fixed.length}` : `First to ${this.goal}` };
       }
     },
