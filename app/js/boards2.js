@@ -71,7 +71,7 @@
       c.globalAlpha = k < 0 ? Math.max(0, lift) : 1; for (const [a, b] of P) { const l = X(a), w = X(b) - l; if (l > W + 5 || l + w < -5) continue; if (w > 6) box(c, l, Y(k), w, bh, Math.min(6, w / 3), TONE.sand.top, { lip: Math.min(6, bh * .24), lc: TONE.sand.right }); else { c.fillStyle = TONE.sand.right; c.fillRect(l, Y(k), Math.max(1, w), bh); } }
       P = P.flatMap(([a, b]) => { const w = (b - a) / 3; return [[a, a + w], [b - w, b]]; });
     }
-    c.globalAlpha = 1; const gx = (X(1 / 3) + X(2 / 3)) / 2; if (!lift && !(y > .4 && y < .6)) T(c, 'gap', gx, Y(1) + bh / 2, { size: 13, w: 640, al: 'center', col: '#676380' });
+    c.globalAlpha = 1; const gx = (X(1 / 3) + X(2 / 3)) / 2; if (!lift && !(y > .4 && y < .6)) T(c, 'removed', gx, Y(1) + bh / 2, { size: 13, w: 640, al: 'center', col: '#676380' });
     const fall = S.fell ? V.fall || 0 : 0, px = X(y), py = Y(1) + bh / 2 + fall * (H - Y(1) + 20); line(c, px, Y(0) + bh, px, H, TONE.sun.right, 2, [5, 5]); if (S.stays) guy(c, 'mote', 'happy', px < W / 2 ? px + 34 : px - 34, Y(1) + bh, Math.min(58, rh * 1.6)); dot(c, px, py, 10, A.yellow); c.restore();
     // the number at the top, one digit for every turn
     const s = Math.min(26, (W - 120) / Math.max(7, S.dig.length + 1.6)), t = `${S.r.t} = 0.`, tw = T(c, t, 0, 0, { size: 19, dry: 1 }), x0 = Math.max(12, (W - tw - (S.dig.length + 1) * s) / 2); T(c, t, x0, 30, { size: 19 });

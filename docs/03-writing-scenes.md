@@ -130,7 +130,11 @@ At the end of each file, `## cards` and `### Cards`: one line per number, `7.12 
 
 Read `docs/06-design-system.md`, part “Words”, and any two scenes before you write. In short:
 
-- Short words, whole sentences, contractions. A picture first, then the word for it.
+- **Two languages.** Tasks, explanations, questions, answers, hints, verdicts, proofs and keep cards are in Simplified Technical English. Only the `### Story` parts have the friends' own voices, with contractions and pictures.
+- Simplified Technical English means: at most 20 words in an instruction and 25 in an explanation. One word for one thing. The exact maths word (sequence, converges, open cover), never the picture (walk, settles, umbrellas). No contractions, no figures of speech. The condition comes first: “If …, then …”.
+- A task says what is given, what to do, and what makes the answer right: “*ε* = 0.1. Find an *N*. From *N* on, the distance to 0 must be less than *ε*.”
+- `ask:` of a proof says exactly what to prove. A wrong rule gets the number that breaks it: “This is wrong if *ε* is less than 1.”
+- Show an operation on a practice page before a question uses it. The snail and the crab scene do it.
 - No maths word before the player has met it. `content/notation.md` lists which words are taken, and by which number of the book.
 - Every answer gets a reason with a number or a picture in it.
 - Any is polite, curious and a bit mean, never cruel. Friends are proud of the one thing they can do.

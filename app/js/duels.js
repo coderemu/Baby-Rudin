@@ -29,7 +29,7 @@
       ui() {
         const S = g.S; if (S.stage === 'intro') return { key: 'intro', pop: 1, lab: `Round 1 of ${o.rounds.length}`, cards: o.cards(S).map(c => (c.who === 'some' ? { ...c, v: null } : c)), now: 0, say: ['any', 'talk', spec.intro], main: ['Start', () => { S.stage = 'play'; g.render(true); }] };
         if (S.stage === 'rule') return {
-          key: 'rule' + S.out.length, pop: 1, lab: 'The rule', cards: o.cards(S, true), now: 1, say: ['any', 'smug', spec.askrule || 'Choose a rule. The rule must be correct for every move. I test it with many moves.'], hint: spec.hint,
+          key: 'rule' + S.out.length, pop: 1, lab: 'The rule', cards: o.cards(S, true), now: 1, say: ['any', 'smug', spec.askrule || `Choose a rule for ${o.gives}. It must be correct for every ${o.every || `${it('ε')} &gt; 0`}.`], hint: spec.hint,
           tell: S.run ? `<p>Any tests the rule: ${comma(S.run)}</p>` : '', ctl: () => spec.rules.map((r, k) => S.out.includes(k) ? null : U.btn(r.t, () => step.rule(k), { cls: 'pick wide', off: !!S.busy }))
         };
         const go = typeof o.go === 'function' ? o.go(S) : o.go || 'Check'; // a board without this button right now says null
@@ -63,7 +63,7 @@
     const rounds = sp.eps.map(t => ({ t, e: val(t) })), eT = r => nice(r.e), W = sp.word || {}, sym = up ? 'y' : 'ε', dist = n => nice(Math.abs(s(n) - L));
     const say = (bad, N, e) => cau ? `From ${it('N')} = ${N} on, two terms have the distance ${nice(D[N])}. This is not less than ${nice(e)}.` : up ? `At ${it('n')} = ${comma(bad)} the term is ${nice(s(bad))}. This is not above ${nice(e)}.` : `At ${it('n')} = ${comma(bad)} the distance is ${dist(bad)}. This is not less than ${nice(e)}.`;
     const step = make(sp, {
-      fig: `seq s ${sp.seq.replace(/\s/g, '')} ${nm}`, rounds, go: `Check ${it('N')}`,
+      fig: `seq s ${sp.seq.replace(/\s/g, '')} ${nm}`, rounds, go: `Check ${it('N')}`, gives: it('N'), every: up ? it('y') : null,
       deal(S, r) { S.r = r; S.N0 = first(r.e); S.top = Math.max(12, Math.ceil(S.N0 * 2.2) + 4); S.N = 1; S.view = S.top; S.seq = s; const m = up ? [0, Math.max(r.e * 1.35, s(S.top) * 1.05)] : [L, r.e * 2.6]; if (V.z == null) { V.a = m[0]; V.z = m[1]; } else { g.to('a', m[0], 700); g.to('z', m[1], 700); } S.before = () => { if (up) S.yy = [Math.min(0, s(1) - .2 * V.z), V.z]; else if (cau) { const q = mid(S.N); S.yy = [q - V.z, q + V.z]; } else S.yy = [L - V.z, L + V.z]; S.band = up ? [S.r.e, 0, `_y_ = ${nice(S.r.e)}`, 1] : [cau ? mid(S.N) : L, cau ? S.r.e / 2 : S.r.e, `_ε_ = ${nice(S.r.e)}`]; }; },
       ctl: S => [U.rng({ label: `Your ${it('N')}`, get: () => S.N, set: v => { S.N = Math.round(v); }, min: 1, max: S.top, step: 1, log: S.top > 60, fmt: v => comma(v) })],
       say: S => (S.i ? '' : (sp.lead ? sp.lead + ' ' : '')) + (up ? `${it('y')} = ${eT(S.r)}. Find an ${it('N')}. All terms from ${it('N')} on must be above ${it('y')}.` : cau ? `${it('ε')} = ${eT(S.r)}. Find an ${it('N')}. Any two terms from ${it('N')} on must have a distance less than ${it('ε')}.` : `${it('ε')} = ${eT(S.r)}. Find an ${it('N')}. From ${it('N')} on, the distance to ${sp.toname || B.nice(L)} must be less than ${it('ε')}.`),
@@ -85,7 +85,7 @@
     const bad = (p, d, e) => { const L = Lof(p); for (let i = 1; i <= N; i++) { const h = d * (i === N ? 1 - 1e-7 : i / N); for (const t of [p + h, p - h]) if (t >= on[0] && t <= on[1]) { const v = f(t); if (isFinite(v) && !(Math.abs(v - L) < e)) return t; } } if (!lim && !(Math.abs(f(p) - L) < e)) return p; return null; };
     const best = (p, e) => { let a = 0, b = on[1] - on[0]; if (!bad(p, b, e)) return b; for (let k = 0; k < 40; k++) { const m = (a + b) / 2; if (bad(p, m, e) == null) a = m; else b = m; } return a; }, many = P.length > 1;
     const step = make(sp, {
-      fig: `plot on ${sp.on.join(' ')} ; f ${sp.f.replace(/\s/g, '')} ; hill ${sp.f.replace(/\s/g, '')}${sp.more ? ' ; ' + sp.more : ''}`, rounds, go: `Check ${it('δ')}`, grab: false,
+      fig: `plot on ${sp.on.join(' ')} ; f ${sp.f.replace(/\s/g, '')} ; hill ${sp.f.replace(/\s/g, '')}${sp.more ? ' ; ' + sp.more : ''}`, rounds, go: `Check ${it('δ')}`, gives: it('δ'), every: many ? `${it(pt)} and every ${it('ε')} &gt; 0` : null, grab: false,
       deal(S, r) { S.r = r; const L = Lof(r.p); S.d0 = best(r.p, r.e); S.max = Math.min((on[1] - on[0]) / 2, Math.max(S.d0 * 2.6, 1e-6)); S.d = S.max; const hx = Math.min(on[1] - on[0], S.max * 1.5), hy = r.e * 2.3; if (V.hx == null) Object.assign(V, { hx: (on[1] - on[0]) / 2, hy: hy * 2, cx: r.p, cy: L }); g.to('hx', hx, 800); g.to('hy', hy, 800); g.to('cx', r.p, 800); g.to('cy', L, 800); S.before = () => { S.on = [Math.max(on[0], V.cx - V.hx), Math.min(on[1], V.cx + V.hx)]; if (S.on[1] - S.on[0] < 1e-9) S.on = on; S.y = [V.cy - V.hy, V.cy + V.hy]; S.band = [L, S.r.e, `_ε_ = ${nice(S.r.e)}`]; S.win = S.d ? [S.r.p, S.d, `_δ_ = ${nice(S.d)}`, lim] : null; S.xt = [[S.r.p, `_${pt}_ = ${nice(S.r.p)}`]]; }; },
       ctl: S => [U.rng({ label: `Your ${it('δ')}`, get: () => S.d, set: v => { S.d = +v.toPrecision(3); }, min: S.max / 100, max: S.max, step: S.max / 100, fmt: v => nice(v) })],
       say: S => (S.i ? '' : (sp.lead ? sp.lead + ' ' : '')) + (many ? `${it(pt)} = ${nice(S.r.p)} and ${it('ε')} = ${nice(S.r.e)}. Find a ${it('δ')}.` : `${it('ε')} = ${nice(S.r.e)}. Find a ${it('δ')} for ${it(pt)} = ${nice(S.r.p)}.`),
@@ -108,7 +108,7 @@
     const one = (x, e) => { for (let n = 1; n <= cap * 40; n++) if (miss(n, x, e) == null) return n; return null; }, all = e => { for (let n = 1; n <= cap; n++) if (!worst(n, e) && !worst(n * 2, e) && !worst(n * 7, e)) return n; return null; };
     const On = n => `For ${it('n')} = ${comma(n)}`, from = n => `for all tested ${it('n')} ≥ ${comma(n)}`, fill = (t, r) => t.replace('{e}', nice(r.e)).replace('{x}', nice(r.x));
     const step = make(sp, {
-      fig: `plot on ${sp.on.join(' ')} ; y ${sp.y.join(' ')} ; f ${sp.f.replace(/\s/g, '')}`, rounds, go: `Check ${it('n')}`, now: 1,
+      fig: `plot on ${sp.on.join(' ')} ; y ${sp.y.join(' ')} ; f ${sp.f.replace(/\s/g, '')}`, rounds, go: `Check ${it('n')}`, gives: it('n'), now: 1,
       deal(S, r) { S.r = r; S.n = 1; S.best = r.first === 'x' ? one(r.x, r.e) : all(r.e); S.top = Math.max(sp.show || 12, Math.min(cap * 40, Math.ceil((S.best || cap / 2) * 1.8))); S.before = () => { S.tube = { f, r: S.r.e }; S.curve = { f: x => fn(S.n, x), tone: (x, v) => (Math.abs(v - f(x)) < S.r.e ? { id: 1, col: Boards.TONE.sun.right, w: 3.6 } : { id: 2, col: INKY, w: 5.5 }) }; S.xt = S.r.x == null ? [] : [[S.r.x, `_x_ = ${nice(S.r.x)}`]]; S.pt = S.pt2 || (S.r.x == null || S.stage === 'rule' ? null : [S.r.x, fn(S.n, S.r.x)]); }; S.pt2 = null; },
       ctl: S => [U.rng({ label: `Your ${it('n')}`, get: () => S.n, set: v => { S.n = Math.round(v); S.pt2 = null; }, min: 1, max: S.top, step: 1, log: S.top > 60, fmt: v => comma(v) })],
       say: S => (S.i ? '' : (sp.lead ? sp.lead + ' ' : '')) + (S.r.first === 'x' ? fill(sp.sayx || `<i>x</i> = {x} and <i>ε</i> = {e}. Find an <i>n</i>. From <i>n</i> on, the error at <i>x</i> must be less than <i>ε</i>.`, S.r) : fill(sp.sayn || `Now the order changes. <i>ε</i> = {e}. First you choose <i>n</i>. Then I choose <i>x</i>.`, S.r)),
@@ -130,7 +130,7 @@
   function cutsDuel(sp) {
     const f = E.fn(sp.f), [a, b] = sp.on.map(val), rounds = sp.eps.map(t => ({ e: val(t) })), max = sp.max || 200, memo = new Map(), sums = n => { if (memo.has(n)) return memo.get(n); const P = B.fig.cuts(a, b, n); let L = 0, Up = 0; for (let i = 1; i < P.length; i++) { const [l, h] = B.fig.range(f, P[i - 1], P[i]), d = P[i] - P[i - 1]; L += l * d; Up += h * d; } const o = { P, L, U: Up }; memo.set(n, o); return o; }, need = e => { for (let n = 1; n <= max * 4; n++) if (sums(n).U - sums(n).L < e) return n; return null; };
     const step = make(sp, {
-      fig: `plot on ${sp.on.join(' ')}${sp.y ? ' ; y ' + sp.y.join(' ') : ''} ; f ${sp.f.replace(/\s/g, '')}`, rounds, go: 'Check',
+      fig: `plot on ${sp.on.join(' ')}${sp.y ? ' ; y ' + sp.y.join(' ') : ''} ; f ${sp.f.replace(/\s/g, '')}`, rounds, go: 'Check', gives: 'the number of pieces',
       deal(S, r) { S.r = r; S.n = S.n && S.i ? S.n : 2; S.best = need(r.e); S.top = Math.min(max, Math.max(10, Math.ceil(S.best * 1.8))); S.f = f; S.before = () => { S.cuts = S.n ? sums(S.n).P : null; }; },
       ctl: S => [U.rng({ label: 'Pieces', get: () => S.n, set: v => { S.n = Math.round(v); }, min: 1, max: S.top, step: 1, log: S.top > 60, fmt: v => comma(v) })],
       say: S => (S.i ? '' : (sp.lead ? sp.lead + ' ' : '')) + `${it('ε')} = ${nice(S.r.e)}. Find a number of pieces with ${it('U')} − ${it('L')} &lt; ${it('ε')}.`, hint: () => sp.hint || 'Use more pieces. Then U − L becomes smaller.',
@@ -147,7 +147,7 @@
   function nb(sp) {
     const m = sp.set.match(/^([[(])(.*),(.*)([\])])$/), a = val(m[2]), b = val(m[3]), rounds = sp.at.map(t => ({ t, p: val(t) })), room = p => Math.min(p - a, b - p), nm = sp.setname || sp.set.replace(',', ', ');
     const step = make(sp, {
-      fig: `line view ${a - .35 * (b - a)} ${b + .35 * (b - a)} ; iv ${sp.set} ; mark ${m[2]} ; mark ${m[3]} ; ptup`, rounds, go: `Check ${it('r')}`,
+      fig: `line view ${a - .35 * (b - a)} ${b + .35 * (b - a)} ; iv ${sp.set} ; mark ${m[2]} ; mark ${m[3]} ; ptup`, rounds, go: `Check ${it('r')}`, gives: it('r'), every: `${it('p')} in the set`,
       deal(S, r) { S.r = r; S.room = room(r.p); S.max = S.room > 0 ? Math.min((b - a) * .7, S.room * 3) : (b - a) * .5; S.q = S.max; const w = S.room > 0 ? Math.min(1.7 * (b - a), Math.max(S.max * 3.4, .02)) : 1.7 * (b - a), full = w > 1.2 * (b - a), lo = full ? a - .35 * (b - a) : r.p - w / 2, hi = full ? b + .35 * (b - a) : r.p + w / 2; if (V.lo == null) { V.lo = lo; V.hi = hi; } else { g.to('lo', lo, 700); g.to('hi', hi, 700); } S.before = () => { S.vw = [V.lo, V.hi]; const out = S.r.p - S.q < a || S.r.p + S.q > b; S.ball = S.q ? [S.r.p, S.q, `_r_ = ${nice(S.q)}`, S.shown && out] : null; S.pt = [S.r.p, `_p_ = ${S.r.t}`]; }; },
       ctl: S => [U.rng({ label: `Your ${it('r')}`, get: () => S.q, set: v => { S.q = +v.toPrecision(3); }, min: S.max / 100, max: S.max, step: S.max / 100, fmt: v => nice(v) })],
       say: S => (S.i ? '' : (sp.lead ? sp.lead + ' ' : '')) + `${it('p')} = ${S.r.t}. Find a radius ${it('r')}. All points closer than ${it('r')} to ${it('p')} must be in the set.`, hint: () => sp.hint || 'The half circle must not go past an end of the violet part.',
@@ -202,7 +202,7 @@
       fig: '', rounds, go: 'Check',
       deal(S, r) { S.r = r; S.c = Array(N).fill(0); S.hum = 0; S.before = () => { const y = top(S.r), f = src(S.r.c); S.fig = S.hum ? `plot on 0 6.28318 ; y ${-y * Math.max(1, 1)} ${y} ; fill (${f})*sin(${S.hum}*x) 0 6.28318 pink ; f ${f} ink` : `plot on 0 6.28318 ; y ${-y} ${y} ; f ${f} ink ; f ${src(S.c)} yellow`; }; S.before(); },
       ctl: S => S.c.map((_, i) => U.el('div', { className: 'mxr' }, U.step(`sin ${i ? i + 1 : ''}${it('x')}`, () => S.c[i], v => { S.c[i] = v; S.hum = 0; }, -4, 4, null, neg), U.btn('Multiply', () => { S.hum = S.hum === i + 1 ? 0 : i + 1; g.tick(); }, { cls: 'small', on: () => S.hum === i + 1 }))),
-      tell: S => S.hum ? `<p>This is Any’s sum times sin ${S.hum > 1 ? S.hum : ''}${it('x')}. The integral is the pink area. Areas below the axis are negative. The integral is ${S.r.c[S.hum - 1] ? `${neg(S.r.c[S.hum - 1])} · ${it('π')}` : '0'}.</p>` : '<p>The dark graph is Any’s sum. The yellow graph is your sum.</p>',
+      tell: S => S.hum ? `<p>This is Any’s sum times sin ${S.hum > 1 ? S.hum : ''}${it('x')}. The integral is the pink area. Areas below the axis are negative. The integral is ${S.r.c[S.hum - 1] ? `${neg(S.r.c[S.hum - 1])} · ${it('π')}` : '0'}.</p>` : '',
       say: S => S.r.say, hint: () => sp.hint || 'Press “Multiply” next to a sine function. Divide the integral by π. The result is the coefficient.',
       cards: (S, rule) => [mv('f', 'any', 'For any sum of these functions'), mv('c', 'some', 'there are some coefficients', rule ? null : S.c.map(neg).join(', ')), mv('g', 'goal', 'so that the two sums are equal')],
       verdict(S) { S.hum = 0; const d = S.c.map((v, i) => v - S.r.c[i]); return loud(d) ? [false, `The two graphs are different. The coefficient of ${d.map((v, i) => v ? `sin ${i ? i + 1 : ''}${it('x')} is too ${v > 0 ? 'large' : 'small'}` : '').filter(Boolean)[0]}.`] : [true, 'All coefficients are correct. The two graphs are equal.']; },

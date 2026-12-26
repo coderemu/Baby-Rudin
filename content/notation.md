@@ -64,7 +64,9 @@ Rudin hardly uses ∀ and ∃. The app shows them on the keep cards, because the
 
 ## The words
 
-| In the app | In the book | Number |
+The words in the first column belong to the stories and the names of scenes. Tasks and explanations use the second column.
+
+| In a story | In a task and in the book | Number |
 |---|---|---|
 | Any | “for every” | everywhere |
 | you, some | “there exists” | everywhere |

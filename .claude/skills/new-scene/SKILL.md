@@ -24,4 +24,4 @@ Read first: `docs/03-writing-scenes.md`, the scenes before and after this one, a
 
 8. Give the text to the agents `maths-checker` and `first-reader`. Work through what they find.
 
-Words: short, whole sentences, contractions. No long dash, no exclamation mark in a verdict, no maths word before it has been met (`content/notation.md`). Never copy a sentence from the book.
+Words: Simplified Technical English outside the `### Story` parts (see “The voice” in `docs/03-writing-scenes.md`). No long dash, no exclamation mark in a verdict, no maths word before it has been met (`content/notation.md`). Never copy a sentence from the book.

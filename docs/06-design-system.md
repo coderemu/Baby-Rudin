@@ -148,13 +148,13 @@ Everything is drawn by code. `design/svg/` has it as files for Figma, Paper or p
 
 ## Words
 
-Like a friend who knows the book and has time.
+Tasks and explanations are in Simplified Technical English. The friends keep their own voices, but only in the stories. The rules are in “The voice” in `docs/03-writing-scenes.md`.
 
-- Short words, whole sentences, contractions, sentence case.
-- Say what to do: “Put down *N*”, not “Submit”.
+- Short, whole sentences in sentence case. No contractions and no figures of speech outside a story.
+- Say what to do: “Check *N*”, not “Submit”.
 - Right and wrong always say why, with a number or a picture in it.
 - No “Oops”, no “Amazing”, no exclamation mark in a verdict.
-- The app’s word first, the book’s word on the card. The list is in `content/notation.md`.
+- The picture stands in the story, the exact word in the task. The list is in `content/notation.md`.
 - Any is “they”. You are “you”. The people on the road have names, not titles.
 - No long dash, no emoji, no words in capitals, except PASSED.
 - An empty page says what to do next. An error says what happened and what helps.
