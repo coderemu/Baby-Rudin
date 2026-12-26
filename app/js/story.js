@@ -93,22 +93,26 @@
     { id: 'far', no: '0.4', name: 'How far?', tool: 'Distance', friend: 'snail', hue: 'orchid', steps: [
       { k: 'talk', cast: [['emu', .26]], lines: [
         ['n', '', 'Emu caught up with Snail before lunch. Snail had left the week before.'],
-        ['snail', 'talk', 'I’ve measured every step of this road.', { add: ['snail', .7] }],
-        ['emu', 'ok', 'Which way did you come from?'],
-        ['snail', 'ok', 'Doesn’t matter. I never measure <b>which way</b>. Only <b>how far</b>.']] },
+        ['snail', 'talk', 'I counted. From 2 to 7 it’s 5 steps.', { add: ['snail', .7] }],
+        ['emu', 'ok', 'And back, from 7 to 2?'],
+        ['snail', 'happy', 'Also 5. I never measure <b>which way</b>. Only <b>how far</b>.']] },
       { k: 'toy', board: 'trail', who: 'snail', init: { a: 1, b: 3 }, grab: true, point: (S, type, px) => { const v = Math.max(-4, Math.min(8, Math.round(G.Boards.tAt(px)))); if (type === 'down') S.h = Math.abs(v - S.a) <= Math.abs(v - S.b) ? 'a' : 'b'; S[S.h] = v; },
-        say: S => Math.abs(S.a - S.b) === 5 ? `From ${mi(S.a)} to ${mi(S.b)}: 5 steps. And from ${mi(S.b)} to ${mi(S.a)}? Also 5.` : 'Move the flags until my trail is exactly 5 steps long.',
-        tell: S => Math.abs(S.a - S.b) === 5 ? 'We write |<i>a</i> − <i>b</i>| for the distance. The two bars mean: drop the minus sign, if there is one.' : 'Use at least one spot on the left of 0 if you want a challenge.',
+        say: S => Math.abs(S.a - S.b) === 5 ? '5 steps! Swap the two flags, and it’s still 5.' : S.was ? 'Move them wherever you like. I’m counting.' : 'Put the two flags 5 steps apart.',
+        tell: S => { const d = S.a - S.b, w = `${mi(S.a)} − ${S.b < 0 ? `(${mi(S.b)})` : S.b}`; return `In writing: |${w}| = ${Math.abs(d)}. ${d < 0 ? `Without the bars it’s ${mi(d)}. They drop the minus, because nobody walks ${mi(d)} steps.` : 'The two bars ask: how far apart?'}`; },
         ctl: (S, U) => [U.step('First flag', () => S.a, v => { S.a = v; }, -4, 8, null, mi), U.step('Second flag', () => S.b, v => { S.b = v; }, -4, 8, null, mi)], done: S => Math.abs(S.a - S.b) === 5 },
-      { k: 'toy', board: 'trail', who: 'snail', init: { band: true, c: 2, r: 1 },
-        say: S => S.c === 4 && S.r === 3 ? 'That’s the one! Every spot less than 3 steps from 4.' : 'Now a whole stretch. Make mine run from 1 to 7.',
-        tell: S => S.c === 4 && S.r === 3 ? `In writing: |${x} − 4| &lt; 3. Read it aloud: the distance from ${x} to 4 is less than 3.` : 'A stretch has a centre, and it reaches equally far to both sides.',
-        ctl: (S, U) => [U.step('Centre', () => S.c, v => { S.c = v; }, -4, 8, null, mi), U.step('Reach', () => S.r, v => { S.r = v; }, 1, 5)], done: S => S.c === 4 && S.r === 3 },
-      { k: 'talk', cast: [['emu', .28], ['any', .74]], lines: [['any', 'smug', 'I adore those little bars. | |. Like a cage. In you go.']] },
+      // the quiz has to stay the fifth step: the notebook knows its questions by that place
+      { k: 'toy', board: 'trail', who: 'snail', init: { a: 4, b: 5, near: 3, seen: [5] }, grab: true, point: (S, type, px) => { S.b = Math.max(-4, Math.min(8, Math.round(G.Boards.tAt(px)))); }, after: S => { if (!S.seen.includes(S.b)) S.seen.push(S.b); },
+        say: S => S.seen.some(v => v <= 1) && S.seen.some(v => v >= 7) ? 'So I can be anywhere between 1 and 7. But not on 1, and not on 7.' : S.seen.some(v => v >= 7) ? 'Too far on this side! Now find the spot on the left.' : S.seen.some(v => v <= 1) ? 'Too far on this side! Now find the spot on the right.' : 'My flag is at 4. I always stay less than 3 steps from it. Walk me to the right until I’m too far.',
+        tell: S => S.seen.some(v => v <= 1) && S.seen.some(v => v >= 7) ? `All these spots in one line: |${x} − 4| &lt; 3. Here ${x} is the spot where Snail is. Read it aloud: ${x} is less than 3 steps from 4.` : `Snail is at ${mi(S.b)}: |${mi(S.b)} − 4| = ${Math.abs(S.b - 4)}. ${Math.abs(S.b - 4) < 3 ? 'That’s less than 3, so it’s allowed.' : 'That isn’t less than 3, so it’s too far.'}`,
+        ctl: (S, U) => [U.step('Snail', () => S.b, v => { S.b = v; }, -4, 8, null, mi)], done: S => S.seen.some(v => v <= 1) && S.seen.some(v => v >= 7) },
+      { k: 'toy', board: 'trail', who: 'snail', init: { band: true, c: -2, r: 1, goal: [2, 3] },
+        say: S => S.c === 2 && S.r === 3 ? 'That’s it! 2 is in the middle, and it goes 3 steps to both sides.' : S.was ? 'Build any stretch you like, and look how it’s written.' : 'Now you build one. Fill the dashed box, from −1 to 5.',
+        tell: S => `Yours is |${x} ${S.c < 0 ? '+ ' + -S.c : '− ' + S.c}| &lt; ${S.r}. ${S.c < 0 ? `Why a plus? The centre is ${mi(S.c)}, and ${x} − (${mi(S.c)}) is the same as ${x} + ${-S.c}.` : 'The centre is the middle, the reach is how far it goes to each side.'}`,
+        ctl: (S, U) => [U.step('Centre', () => S.c, v => { S.c = v; }, -4, 8, null, mi), U.step('Reach', () => S.r, v => { S.r = v; }, 1, 5)], done: S => S.c === 2 && S.r === 3 },
       { k: 'quiz', board: 'trail', gen(i, r) {
         if (i % 3 === 0) { const a = -int(r, 1, 4), b = int(r, 1, 7), sw = r() < .5, [p, q] = sw ? [b, a] : [a, b]; return { k: 'dist', a: p, b: q, type: 'num', min: 0, max: 14, start: 0, right: b - a, ask: `|${mi(p)} − ${q < 0 ? '(' + mi(q) + ')' : q}| is what?`, hint: 'Count the steps between the two flags.', why: ok => `${ok ? 'Yes: f' : 'F'}rom ${mi(a)} to ${b} is ${b - a} steps, whichever way you walk.` }; }
         const c = i % 3 === 1 ? int(r, 2, 5) : -int(r, 1, 2), rr = int(r, 1, 2); return { k: 'band', c, r: rr, type: 'band', start: [1, 1], ask: `Show me every ${x} with |${x} ${c < 0 ? '+ ' + -c : '− ' + c}| &lt; ${rr}.`, hint: c < 0 ? `${x} + ${-c} is the same as ${x} − (${mi(c)}). So where is the centre?` : `The centre is the number after the minus.`, check: (a, b) => a === c && b === rr, why: ok => `${ok ? '' : `The centre is ${mi(c)} and the reach is ${rr}. `}Less than ${rr} ${rr === 1 ? 'step' : 'steps'} from ${mi(c)} means between ${mi(c - rr)} and ${mi(c + rr)}.` }; } },
-      { k: 'keep', lines: ['|<i>a</i> − <i>b</i>| is how far <i>a</i> is from <i>b</i>.', `|${x} − 3| &lt; 2 means: ${x} is less than 2 steps from 3.`], show: `|${x} − 3| &lt; 2 → 1 &lt; ${x} &lt; 5`, book: 'Every ε in Rudin is a reach like this one. This is the tool you will use the most.' }] },
+      { k: 'keep', lines: ['|<i>a</i> − <i>b</i>| is how far <i>a</i> is from <i>b</i>.', `|${x} − 3| &lt; 2 means: ${x} is less than 2 steps from 3.`, `A plus means a centre left of 0: |${x} + 3| is how far ${x} is from −3.`], show: `|${x} − 3| &lt; 2 → 1 &lt; ${x} &lt; 5`, book: 'Every ε in Rudin is a reach like this one. This is the tool you will use the most.' }] },
 
     /* ---------------- 0.5 ---------------- */
     { id: 'root', no: '0.5', name: 'The square beet', tool: 'Squares and roots', friend: 'beet', hue: 'orange', steps: [
