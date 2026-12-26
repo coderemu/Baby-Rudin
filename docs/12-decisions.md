@@ -45,6 +45,7 @@ What was decided, why, and what was turned down. When you decide something that 
 | The speed test draws the figure of every question | The app picks a question at random, so the slowest figure of all, the road with nothing but corners, was only met now and then. Its sum is now worked out once and remembered | Hoping to meet it |
 | The app is hosted on Vercel | Netlify’s free plan puts a badge over the yellow button while you’re online. Vercel doesn’t, and it takes new versions from `main` by itself | Netlify |
 | In “How far?” you walk with Snail before you build a stretch | The first real player didn’t understand the scene. The bars were explained only after a task was solved, the plus never, and a solved task could come back as if it were open. Now the formula stands there from the start and changes with every step. Any’s line about the cage had to go, because the notebook knows a question by its step | A longer explanation |
+| “How far?” is written in Simplified Technical English (ASD-STE100) | The player found the language vague. One word for one thing, short sentences, no figures of speech, no contractions. It’s a trial in one scene | Friends who talk around it |
 | Short brackets don’t break across two lines | “[B, / C]” and “(t − / α)²” are hard to read on a phone. Up to 14 signs stay together, longer ones may break | No rule, or wider cards |
 
 ## The five signature boards
